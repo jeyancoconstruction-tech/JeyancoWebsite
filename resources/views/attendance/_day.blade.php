@@ -59,7 +59,7 @@
     <td>
         <div class="atm-emp">
             <b>{{ $name }}@if($fromDtr) <span title="{{ __('Typed in from the paper DTR, not a kiosk scan') }}" style="display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:1px;background:#fef3c7;color:#92400e;border:1px solid #fde68a">DTR</span>@endif</b>
-            <small>{{ $sub }}@if($started) · {{ $started }}@endif@if($fromDtr) · {{ __('from the DTR') }}@endif</small>
+            <small>{{ $sub }}@if($started) · {{ $started }}@endif{{ $fromDtr ? ' · ' . __('from the DTR') : '' }}</small>
         </div>
     </td>
 
