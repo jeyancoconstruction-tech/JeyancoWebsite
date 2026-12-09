@@ -1,0 +1,24 @@
+{
+    "title": "DAILY TIME RECORD (NOV. 12 - NOV. 18, 2026) JEYANCO",
+    "site": "SM Naga",
+    "from": "2026-11-12",
+    "to": "2026-11-18",
+    "total_salary": 21300,
+    "workers": [
+        {"no": 1,  "last": "Beguio",     "suffix": "Jr.", "first": "Rodolfo",    "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {"2026-11-16": 8, "2026-11-18": 8, "2026-11-12": 8, "2026-11-13": 8, "2026-11-14": 8}, "salary": 3250},
+        {"no": 2,  "last": "Efondo",     "first": "Jeffry",     "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {"2026-11-16": 8, "2026-11-18": 8, "2026-11-14": 8}, "salary": 1950},
+        {"no": 3,  "last": "Balana",     "first": "Jerick",     "job": "Labor",   "daily": 500, "hourly": 62.5,  "days": {"2026-11-16": 8, "2026-11-18": 8, "2026-11-12": 8, "2026-11-13": 8, "2026-11-14": 8}, "salary": 2500},
+        {"no": 4,  "last": "Quiam",      "first": "Joseph",     "job": "Labor",   "daily": 500, "hourly": 62.5,  "days": {"2026-11-16": 8, "2026-11-18": 8, "2026-11-12": 8, "2026-11-13": 8, "2026-11-14": 8}, "salary": 2500},
+        {"no": 5,  "last": "Ersoloda",   "first": "Roy",        "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {"2026-11-12": 8, "2026-11-13": 8, "2026-11-14": 8}, "salary": 1950},
+        {"no": 6,  "last": "Catimbang",  "first": "Mark",       "job": "Labor",   "daily": 600, "hourly": 75,    "days": {"2026-11-16": 8, "2026-11-17": 8, "2026-11-18": 8, "2026-11-12": 8, "2026-11-13": 8, "2026-11-14": 8}, "salary": 3600},
+        {"no": 7,  "last": "Corpuz",     "first": "Joel",       "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {"2026-11-17": 8, "2026-11-18": 8, "2026-11-12": 8}, "salary": 1950},
+        {"no": 8,  "last": "Obias",      "first": "Joseph",     "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {"2026-11-17": 8, "2026-11-18": 8, "2026-11-12": 8}, "salary": 1950},
+        {"no": 9,  "last": "Miravalles", "first": "Jerald",     "job": "Labor",   "daily": 500, "hourly": 62.5,  "days": {}, "salary": 0},
+        {"no": 11, "last": "Ottordos",   "first": "Rey",        "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {"2026-11-18": 8}, "salary": 650},
+        {"no": 12, "last": "Obingke",    "first": "Kristopher", "job": "Skilled", "daily": 650, "hourly": 81.25, "days": {}, "salary": 0},
+        {"no": 13, "last": "Bilolo",     "first": "Andre",      "job": "Skilled", "daily": 600, "hourly": 75,    "days": {}, "salary": 0},
+        {"no": 14, "last": "Tumambing",  "first": "Santino",    "job": "Labor",   "daily": 500, "hourly": 62.5,  "days": {"2026-11-12": 8}, "salary": 500},
+        {"no": 15, "last": "Mahusay",    "first": "Marley",     "job": "Labor",   "daily": 500, "hourly": 62.5,  "days": {}, "salary": 0},
+        {"no": 16, "last": "Bautista",   "first": "Mark",       "job": "Labor",   "daily": 500, "hourly": 62.5,  "days": {"2026-11-17": 8}, "salary": 500}
+    ]
+}

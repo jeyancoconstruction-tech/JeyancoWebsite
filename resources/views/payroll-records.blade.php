@@ -667,6 +667,23 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 
     {{-- Days waiting for review on Attendance are left out of every figure
          above and below until the office settles them. --}}
+    @php
+        // Days typed in from a paper DTR (not kiosk scans) among the workers on screen.
+        try {
+            $dtrDays = \App\Models\Attendance::where('source', 'dtr')
+                ->whereBetween('date', [$period['from'], $period['to']])
+                ->whereIn('employee_id', array_column($employees, 'employee_id'))
+                ->get(['employee_id', 'date'])
+                ->unique(fn ($a) => $a->employee_id . '|' . substr((string) $a->date, 0, 10))->count();
+        } catch (\Throwable $e) {
+            $dtrDays = 0;
+        }
+    @endphp
+    @if($dtrDays > 0)
+        <div class="prx-held" role="status" style="background:#fffbeb;border-color:#fde68a"><i style="background:#d97706"></i>
+            <span><b>{{ $dtrDays }} {{ $dtrDays === 1 ? __('workday') : __('workdays') }} {{ __('from the paper DTR') }}</b> — {{ __('typed in from the Daily Time Record, not scanned at a kiosk. Marked “DTR” on Attendance.') }}</span>
+        </div>
+    @endif
     @php $heldDays = array_sum(array_map('count', $held ?? [])); @endphp
     @if($heldDays > 0)
         <div class="prx-held" role="status"><i></i>

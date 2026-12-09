@@ -28,6 +28,8 @@
     // (one kiosk is carried between sites, so it is the attendance's site,
     // not the worker's) and which shift.
     $sub = collect([$role, $day->site()?->name, $shift?->name])->filter()->implode(' · ');
+    // A day typed in from a paper DTR, not scanned at a kiosk: said so on the row.
+    $fromDtr = ($day->first()?->source ?? null) === 'dtr';
 
     // A row is filed under the workday it opened, and the night crew's opened
     // last night — the one thing that says why they are on today's list after
@@ -56,8 +58,8 @@
     tabindex="0" aria-expanded="false" aria-controls="{{ $key }}-detail">
     <td>
         <div class="atm-emp">
-            <b>{{ $name }}</b>
-            <small>{{ $sub }}@if($started) · {{ $started }}@endif</small>
+            <b>{{ $name }}@if($fromDtr) <span title="{{ __('Typed in from the paper DTR, not a kiosk scan') }}" style="display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:1px;background:#fef3c7;color:#92400e;border:1px solid #fde68a">DTR</span>@endif</b>
+            <small>{{ $sub }}@if($started) · {{ $started }}@endif@if($fromDtr) · {{ __('from the DTR') }}@endif</small>
         </div>
     </td>
 
