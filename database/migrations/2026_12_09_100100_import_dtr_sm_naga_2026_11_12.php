@@ -56,9 +56,11 @@ return new class extends Migration
                  ?? Site::where('name', 'like', '%Naga%')->first()
                  ?? Site::withoutEvents(fn () => Site::forceCreate(['name' => $dtr['site'], 'location' => 'Naga City']));
 
-            $shift = DB::table('shifts')->where('name', 'Day')->first() ?? DB::table('shifts')->orderBy('id')->first();
-            $am = [substr((string) ($shift->am_starts_at ?? '08:00:00'), 0, 8), substr((string) ($shift->am_ends_at ?? '12:00:00'), 0, 8)];
-            $pm = [substr((string) ($shift->pm_starts_at ?? '13:00:00'), 0, 8), substr((string) ($shift->pm_ends_at ?? '17:00:00'), 0, 8)];
+            // The DTR has hours, not a shift: an 8-hour day is 8:00–12:00 and
+            // 1:00–5:00, and the day carries no shift (see the fix after this).
+            $shift = null;
+            $am = ['08:00:00', '12:00:00'];
+            $pm = ['13:00:00', '17:00:00'];
 
             $addedWorkers = 0;
             $addedDays = 0;
