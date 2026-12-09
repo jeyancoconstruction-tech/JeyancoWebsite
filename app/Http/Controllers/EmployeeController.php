@@ -397,6 +397,8 @@ class EmployeeController extends Controller
             'shift_id'       => $request->has('shift_id') ? ($request->shift_id ?: null) : $employee->shift_id,
             'site_id'        => $request->site_id ?: null,
             'fingerprint_id' => $fingerprintId,
+            // Only the full Edit form carries it; the quick-edit modal leaves it be.
+            'no_contributions' => $request->has('no_contributions') ? $request->boolean('no_contributions') : (bool) $employee->no_contributions,
         ], $this->profileData($request, $laborType), $identity, $this->employmentData($request));
         $updateData = Employee::withoutMissingColumns($updateData);
 

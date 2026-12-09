@@ -854,9 +854,12 @@ class PayrollService
         $gross       = $dayEarnings + $holidayPay + $restDayPay + $nightDiffPay;
 
         // Statutory deductions are computed on GROSS pay (not the daily rate).
-        $sssDeduction        = ($gross * $rates['sss_rate']) / 100;
-        $philhealthDeduction = ($gross * $rates['philhealth_rate']) / 100;
-        $pagibigDeduction    = ($gross * $rates['pagibig_rate']) / 100;
+        // None for a worker marked as having no government contributions yet
+        // (not registered with SSS, PhilHealth and Pag-IBIG).
+        $contributes         = ! ($employee?->no_contributions ?? false);
+        $sssDeduction        = $contributes ? ($gross * $rates['sss_rate']) / 100 : 0.0;
+        $philhealthDeduction = $contributes ? ($gross * $rates['philhealth_rate']) / 100 : 0.0;
+        $pagibigDeduction    = $contributes ? ($gross * $rates['pagibig_rate']) / 100 : 0.0;
         $contributions       = $sssDeduction + $philhealthDeduction + $pagibigDeduction;
 
         // Withholding tax is not a rate anyone sets: it is the BIR graduated
@@ -1443,7 +1446,9 @@ class PayrollService
 
                 // The same contributions a worked week would carry: the week
                 // pays them, so the week deducts on it.
-                $ded = $this->leaveDeductions($dayRate, $paidDays, $weekRates);
+                $ded = $this->leaveDeductions($dayRate, $paidDays, ($onLeave->no_contributions ?? false)
+                    ? ['sss_rate' => 0, 'philhealth_rate' => 0, 'pagibig_rate' => 0] + $weekRates
+                    : $weekRates);
 
                 // A cash advance is collected from a week of leave the same as
                 // from a week worked. It was not: this row carried the advance

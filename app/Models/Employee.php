@@ -69,6 +69,8 @@ class Employee extends Model
         // Whether they may take overtime, as it stands today. Payroll reads the
         // dated record of each change instead: see App\Support\OvertimePermission.
         'overtime_allowed',
+        // Not registered with SSS, PhilHealth and Pag-IBIG yet: none of the three is deducted.
+        'no_contributions',
         ...self::PROFILE_FIELDS,
         ...self::IDENTITY_FIELDS,
     ];
@@ -83,6 +85,7 @@ class Employee extends Model
         'date_hired'      => 'date',
         'end_of_contract' => 'date',
         'overtime_allowed' => 'boolean',
+        'no_contributions' => 'boolean',
         'extra_finger_requested_at' => 'datetime',
         // Stored as JSON so a worker can carry several of each without
         // needing a child table per list.

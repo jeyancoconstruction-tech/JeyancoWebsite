@@ -251,4 +251,17 @@
             @error('tin_number')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
         </div>
     </div>
+
+    {{-- A worker not yet registered with SSS, PhilHealth and Pag-IBIG has
+         nothing to contribute to: payroll takes none of the three while this
+         is on. Turned off once their numbers are in. --}}
+    <div class="form-check mt-3">
+        <input type="hidden" name="no_contributions" value="0">
+        <input class="form-check-input" type="checkbox" id="no_contributions" name="no_contributions" value="1"
+               @checked(old('no_contributions', $emp?->no_contributions ?? false))>
+        <label class="form-check-label" for="no_contributions">
+            {{ __('No government contributions yet') }}
+            <span class="ep-optional">{{ __('— SSS, PhilHealth and Pag-IBIG are not deducted from this worker\'s pay') }}</span>
+        </label>
+    </div>
 </section>
