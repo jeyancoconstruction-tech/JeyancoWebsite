@@ -488,9 +488,8 @@
 
             <div class="menu-section">{{ __('PAYROLL') }}</div>
             @php
-                $onCheck   = request()->is('payroll-records/check*');
                 $onRecords = (request()->is('payroll*') || request()->is('reports*') || request()->is('payslip*'))
-                           && ! request()->is('payroll-reports*') && ! request()->is('payslips*') && ! $onCheck;
+                           && ! request()->is('payroll-reports*') && ! request()->is('payslips*');
                 $onRemit   = request()->is('remittances*');
                 // What is due or overdue, from the months the tracker last
                 // worked out; nothing is priced to draw the sidebar.
@@ -499,7 +498,7 @@
                 // Payroll Reports is the third page of the group (2026-09-26).
                 $canReports = (bool) auth()->user()?->canAccessModule('payroll-reports');
                 $onReports  = $canReports && request()->is('payroll-reports*');
-                $inRecords  = $onRecords || $onRemit || $onReports || $onCheck;
+                $inRecords  = $onRecords || $onRemit || $onReports;
             @endphp
             {{-- Payroll Records holds its own pages, set up as Michael's
                  jeyanco-sidebar-submenu mockup: the parent is a toggle with a
@@ -528,9 +527,6 @@
                         </a>
                         @if($canReports)
                             <a class="nav-sub-link {{ $onReports ? 'on' : '' }}" href="{{ route('payroll-reports.index') }}" @if($onReports) aria-current="page" @endif>{{ __('Reports') }}</a>
-                        @endif
-                        @if(auth()->user()?->isAdmin())
-                            <a class="nav-sub-link {{ $onCheck ? 'on' : '' }}" href="{{ route('payroll-check') }}" @if($onCheck) aria-current="page" @endif>{{ __('Payroll check') }}</a>
                         @endif
                     </div>
                 </div>

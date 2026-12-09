@@ -208,14 +208,6 @@ Route::middleware(['auth', 'active'])->group(function () {
 // ADMIN ONLY ROUTES — Role-Based Access Control
 Route::middleware(['auth', 'active', 'is_admin'])->group(function () {
 
-    // --- PAYROLL CHECK (RSC 2026-12): the system's payroll beside the Excel
-    // payroll for the same week. Read-only; the upload is kept as evidence.
-    Route::get ('/payroll-records/check',                [\App\Http\Controllers\PayrollCheckController::class, 'index'])->name('payroll-check');
-    Route::post('/payroll-records/check',                [\App\Http\Controllers\PayrollCheckController::class, 'store'])->middleware('throttle:20,1')->name('payroll-check.store');
-    Route::post('/payroll-records/check/{check}/pair',   [\App\Http\Controllers\PayrollCheckController::class, 'pair'])->name('payroll-check.pair');
-    Route::get ('/payroll-records/check/{check}/file',   [\App\Http\Controllers\PayrollCheckController::class, 'file'])->name('payroll-check.file');
-    Route::get ('/payroll-records/check/{check}/export', [\App\Http\Controllers\PayrollCheckController::class, 'export'])->name('payroll-check.export');
-
     // --- ACCOUNT MANAGEMENT (Admin issues and manages staff logins) ---
     Route::get   ('/accounts',                 [AccountController::class, 'index'])->name('accounts.index');
     Route::get   ('/accounts/create',          [AccountController::class, 'create'])->name('accounts.create');
