@@ -5,7 +5,10 @@
      Administrator can change a cell, and only Bonus, only in the pay period
      running now: it adds a bonus grant (the same record Employees › Bonus
      makes), so the payroll pays it the way it pays any other.
-     Included from payroll-records.blade.php (weekly view only). --}}
+     Included from payroll-records.blade.php — the breakdown's only layout
+     since 2026-12-10, for a week or a day. The former table's parts live on
+     here: the worker's notes (late, leave, in review) and the payslip, opened
+     from the icon on the name or by double-clicking it. --}}
 @php
     $shCols = [['k' => 'name', 'h' => __('Employee')], ['k' => 'shift', 'h' => __('Shift')], ['k' => 'days', 'h' => __('Days')],
                ['k' => 'hours', 'h' => __('Hours')], ['k' => 'rate', 'h' => __('Rate / hr')], ['k' => 'regular', 'h' => __('Basic')],
@@ -37,7 +40,7 @@
         $parts = array_filter(['SSS' => $s['sss'], 'PhilHealth' => $s['phil'], 'Pag-IBIG' => $s['pag'], 'Tax' => $s['tax'],
                                'Vale' => $s['vale'], 'Advance' => $s['advance'], 'Other' => $s['other']], fn ($v) => (float) $v > 0);
         $dedF = $parts ? '=−(' . implode(' + ', array_map(fn ($k, $v) => $k . ' ' . $num($v), array_keys($parts), $parts)) . ')' : '=0';
-        $sheetRows[] = ['id' => $s['id'], 'r' => $r, 'cells' => [
+        $sheetRows[] = ['id' => $s['id'], 'r' => $r, 'slip' => $s, 'cells' => [
             'name'     => ['t' => $s['name'], 'sub' => $s['code'], 'f' => __('From the employee record'), 'lock' => true],
             'shift'    => ['t' => $s['shift'] ?? '—', 'f' => __('From the employee\'s shift'), 'lock' => true],
             'days'     => ['t' => $s['workdays'], 'v' => $s['workdays'], 'f' => __('Days worked, from attendance'), 'lock' => true],
@@ -60,7 +63,7 @@
                'gross' => $summary['gross'], 'ded' => -$summary['totalDeductions'], 'bonus' => $summary['bonus'], 'net' => $summary['net']];
 @endphp
 
-<div class="psh" id="prSheet" hidden data-can-bonus="{{ $canBonus ? 1 : 0 }}"
+<div class="psh" id="prSheet" data-can-bonus="{{ $canBonus ? 1 : 0 }}"
      data-bonus-url="{{ route('employees.bonus.store', ['employee' => '__ID__']) }}" data-bonus-why="{{ $bonusWhy }}">
     <div class="psh-fbar">
         <span class="psh-name" id="pshName">{{ $L['net'] }}2</span>
@@ -76,7 +79,7 @@
             <tbody>
                 <tr class="psh-head"><th class="psh-rn">1</th>@foreach($shCols as $c)<td>{{ $c['h'] }}</td>@endforeach</tr>
                 @forelse($sheetRows as $row)
-                    <tr data-emp="{{ $row['id'] }}">
+                    <tr data-emp="{{ $row['id'] }}" data-slip="{{ json_encode($row['slip']) }}">
                         <th class="psh-rn">{{ $row['r'] }}</th>
                         @foreach($shCols as $c)
                             @php
@@ -92,11 +95,11 @@
                                     . ($isMoney && ! $v ? ' zero' : ''));
                             @endphp
                             <td class="{{ $cls }}" tabindex="-1" data-c="{{ $L[$c['k']] }}" data-r="{{ $row['r'] }}"
-                                data-f="{{ $cell['f'] }}" @if(isset($cell['v'])) data-v="{{ $v }}" @endif>@if($isMoney){{ $v ? ($v < 0 ? '−' : '') . $peso(abs($v)) : '0.00' }}@else{{ $cell['t'] }}@if(! empty($cell['sub']))<small>{{ $cell['sub'] }}</small>@endif @endif</td>
+                                data-f="{{ $cell['f'] }}" @if(isset($cell['v'])) data-v="{{ $v }}" @endif>@if($c['k'] === 'name')@include('partials.payroll-sheet-who', ['s' => $row['slip']])@elseif($c['k'] === 'shift' && $row['slip']['shift'])<span class="prx-shift {{ $shiftClass($row['slip']['shift']) }}">{{ $row['slip']['shift'] }}</span>@elseif($c['k'] === 'rate')@if($row['slip']['rate'] !== null){{ $peso($row['slip']['rate']) }}@else — @endif<small class="d">{{ $peso($row['slip']['dailyRate']) }}/{{ __('day') }}</small>@elseif($isMoney){{ $v ? ($v < 0 ? '−' : '') . $peso(abs($v)) : '0.00' }}@else{{ $cell['t'] }}@if(! empty($cell['sub']))<small>{{ $cell['sub'] }}</small>@endif @endif</td>
                         @endforeach
                     </tr>
                 @empty
-                    <tr><th class="psh-rn">2</th><td class="t" colspan="{{ count($shCols) }}">{{ __('No payroll records for this week.') }}</td></tr>
+                    <tr><th class="psh-rn">2</th><td class="t" colspan="{{ count($shCols) }}">{{ $period['mode'] === 'daily' ? __('No payroll records for this day.') : __('No payroll records for this week.') }}</td></tr>
                 @endforelse
                 @if(count($sheetRows))
                     <tr class="psh-tot">

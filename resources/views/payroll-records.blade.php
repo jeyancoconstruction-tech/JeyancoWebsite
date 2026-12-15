@@ -313,8 +313,20 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 
 /* ── Sheet view (partials/payroll-sheet) ──────────────────────────────────
    The same week as a spreadsheet, in the site's colours. */
-.prx-viewseg button { height: 28px; padding: 0 11px; font-size: 12px; }
-.prx-list[data-view="sheet"] #prTableWrap, .prx-list[data-view="sheet"] [data-prx-tblnote] { display: none; }
+/* Column A: the worker, their notes (late, leave, in review) and the payslip. */
+.psh-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.psh-av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 10.5px; font-weight: 800; color: #fff; }
+.psh-who .nm { min-width: 0; }
+.psh-who .nm b { font-weight: 600; }
+.psh-who .nm small { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
+.psh-who .bd { display: flex; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+.psh-who .bd span { margin-left: 0 !important; }
+.psh-slip { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border-md); background: var(--surface); color: var(--text-secondary);
+            display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
+.psh-slip:hover { color: var(--brand); border-color: var(--brand); }
+.psh-slip svg { width: 13px; height: 13px; }
+.psh-grid td[data-c="A"] { min-width: 250px; }
+.psh-grid td small.d { display: block; font-size: 10px; color: var(--text-muted); }
 .psh { display: flex; flex-direction: column; min-height: 0; }
 .psh[hidden] { display: none; }
 .psh-fbar { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--bg-subtle); font-size: 12.5px; min-height: 34px; }
@@ -704,190 +716,9 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
             <h2 class="prx-h">{!! $icon['cal'] !!} {{ $isDaily ? __('Daily breakdown') : __('Weekly breakdown') }}</h2>
             <span class="prx-note">{{ count($employees) }} {{ count($employees) === 1 ? __('employee') : __('employees') }}</span>
             <span class="sp"></span>
-            <span class="prx-note" data-prx-tblnote>{{ __('Click a row for the full payslip') }}</span>
-            @unless($isDaily)
-                {{-- Table or Sheet (spreadsheet) view of the same week. --}}
-                <div class="prx-seg prx-viewseg" role="group" aria-label="{{ __('Layout') }}">
-                    <button type="button" class="on" data-prx-view="table" aria-pressed="true">{{ __('Table') }}</button>
-                    <button type="button" data-prx-view="sheet" aria-pressed="false">{{ __('Sheet') }}</button>
-                </div>
-            @endunless
+            <span class="prx-note" data-prx-tblnote>{{ __('Double-click a name, or its payslip icon, for the full payslip') }}</span>
         </div>
-        <div class="prx-wrap" id="prTableWrap" data-fill-scroll>
-            <table class="prx-table">
-                <thead>
-                    <tr>
-                        <th class="l">{{ __('Employee') }}</th>
-                        <th class="l">{{ __('Shift') }}</th>
-                        @unless($isDaily)<th>{{ __('Days') }}</th>@endunless
-                        <th>{{ __('Hours') }}</th>
-                        <th>{{ __('Rate') }}</th>
-                        <th class="sepl">{{ __('Basic') }}</th>
-                        <th>{{ __('Overtime') }}</th>
-                        @if($showNight)<th>{{ __('Night diff') }}</th>@endif
-                        <th>{{ __('Rest day') }}</th>
-                        <th>{{ __('Holiday') }}</th>
-                        @if($showLeave)<th>{{ __('Paid leave') }}</th>@endif
-                        <th class="sepl">{{ __('Gross') }}</th>
-                        <th>{{ __('Deductions') }}</th>
-                        <th title="{{ __('Added after deductions') }}">{{ __('Bonus') }}</th>
-                        <th>{{ __('Net pay') }}</th>
-                    </tr>
-                </thead>
-
-                @if($isDaily)
-                    @php $foot = ['basic' => 0, 'ot' => 0, 'night' => 0, 'rest' => 0, 'hol' => 0, 'leave' => 0, 'gross' => 0, 'min' => 0]; @endphp
-                    <tbody>
-                    @forelse($days as $day)
-                        <tr class="prx-dategrp"><td colspan="{{ $cols }}">{{ \Carbon\Carbon::parse($day['date'])->format('l, M j') }} · {{ count($day['details']) }} {{ count($day['details']) === 1 ? __('shift') : __('shifts') }}</td></tr>
-                        @foreach($day['details'] as $d)
-                            @php
-                                $s      = $slips[$d['employee_id']] ?? null;
-                                $isLeave = (bool) ($d['leave'] ?? false);
-                                $lv     = (float) ($d['leavePay'] ?? 0);
-                                $basic  = round($d['gross'] - ($d['otPay'] ?? 0) - ($d['holidayPay'] ?? 0) - ($d['restDayPay'] ?? 0) - ($d['nightDiffPay'] ?? 0) - $lv, 2);
-                                foreach (['basic' => $basic, 'ot' => $d['otPay'] ?? 0, 'night' => $d['nightDiffPay'] ?? 0, 'rest' => $d['restDayPay'] ?? 0,
-                                          'hol' => $d['holidayPay'] ?? 0, 'leave' => $lv, 'gross' => $d['gross'], 'min' => $d['minutes'] ?? 0] as $k => $v) { $foot[$k] += $v; }
-                                // The whole computation for the row is already
-                                // here, so the payslip is built from it rather
-                                // than fetched again.
-                                $rowSlip = $s ? array_merge($s, ['dailyRate' => (float) $d['dailyRate'], 'rate' => $d['rate'] ?? null]) : null;
-                            @endphp
-                            <tr class="pr-row" tabindex="0" @if($rowSlip) data-slip="{{ json_encode($rowSlip) }}" @endif>
-                                <td class="l emp">
-                                    <div class="prx-emp">
-                                        <span class="prx-av">@include('partials.worker-icon')</span>
-                                        <div>
-                                            <b>{{ $d['name'] }}</b>
-                                            <small>{{ $s['code'] ?? '' }}@if(($s['position'] ?? '') !== '') · {{ $s['position'] }}@endif
-                                                @if(($d['late_minutes'] ?? 0) > 0)
-                                                    <span class="pr-late" title="{{ __('Past the grace period for this shift') }}">{{ $d['late_minutes'] }}m {{ __('late') }}</span>
-                                                @endif
-                                                @if($isLeave)
-                                                    <span class="pr-leave {{ ($d['leave_paid'] ?? false) ? '' : 'unpaid' }}"
-                                                          title="{{ ($d['leave_paid'] ?? false) ? __('Approved leave, filed as paid — credited at the daily rate') : __('Approved leave, filed unpaid') }}">{{ $d['leave_type'] }}</span>
-                                                @endif
-                                            </small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="l">@if($d['shift'])<span class="prx-shift {{ $shiftClass($d['shift']) }}">{{ $d['shift'] }}</span>@else — @endif</td>
-                                <td>{{ $isLeave ? '—' : $dur($d['minutes']) }}@if(($d['ot_minutes'] ?? 0) > 0)<small>{{ $dur($d['ot_minutes']) }} OT</small>@endif</td>
-                                <td>{{ ($d['rate'] ?? null) !== null ? $peso($d['rate']) : '—' }}<small>{{ $peso($d['dailyRate']) }}/{{ __('day') }}</small></td>
-                                <td class="sepl {{ $basic ? '' : 'z' }}">{{ $basic ? $peso($basic) : '—' }}</td>
-                                {!! $money($d['otPay'] ?? 0) !!}
-                                @if($showNight){!! $money($d['nightDiffPay'] ?? 0) !!}@endif
-                                {!! $money($d['restDayPay'] ?? 0) !!}
-                                {!! $money($d['holidayPay'] ?? 0) !!}
-                                @if($showLeave){!! $money($lv) !!}@endif
-                                <td class="sepl">{{ $peso($d['gross']) }}</td>
-                                <td class="{{ $d['totalDeductions'] ? 'ded' : 'z' }}">{{ $d['totalDeductions'] ? '−' . $peso($d['totalDeductions']) : '—' }}</td>
-                                {!! $money($d['bonus'] ?? 0) !!}
-                                <td class="net">{{ $peso($d['net']) }}</td>
-                            </tr>
-                        @endforeach
-                    @empty
-                        <tr class="prx-empty"><td colspan="{{ $cols }}">{{ __('No payroll records for this day.') }}</td></tr>
-                    @endforelse
-                    </tbody>
-                    {{-- The day's earnings add up across its shifts; its
-                         deductions do not. A cash advance instalment is taken
-                         from the worker's pay for the period, not from a
-                         shift, so the rows under-count it — the summary above
-                         has the day's deductions and net. --}}
-                    @if(count($days))
-                        {{-- Above the totals, the room a short day leaves,
-                             so they sit on the card's bottom edge
-                             (modules/_fill_screen). --}}
-                        <tbody data-fill-gap aria-hidden="true"><tr><td colspan="{{ $cols }}"></td></tr></tbody>
-                        <tfoot>
-                            <tr>
-                                <td class="l" colspan="2">{{ __('Day total before deductions & bonus') }}</td>
-                                <td>{{ $dur($foot['min']) }}</td>
-                                <td></td>
-                                <td class="sepl">{{ $peso($foot['basic']) }}</td>
-                                <td>{{ $peso($foot['ot']) }}</td>
-                                @if($showNight)<td>{{ $peso($foot['night']) }}</td>@endif
-                                <td>{{ $peso($foot['rest']) }}</td>
-                                <td>{{ $peso($foot['hol']) }}</td>
-                                @if($showLeave)<td>{{ $peso($foot['leave']) }}</td>@endif
-                                <td class="sepl">{{ $peso($foot['gross']) }}</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    @endif
-                @else
-                    <tbody>
-                    @forelse($employees as $emp)
-                        @php $s = $slips[$emp['employee_id']]; @endphp
-                        <tr class="pr-row" tabindex="0" data-slip="{{ json_encode($s) }}">
-                            <td class="l emp">
-                                <div class="prx-emp">
-                                    <span class="prx-av">@include('partials.worker-icon')</span>
-                                    <div>
-                                        <b>{{ $s['name'] }}</b>
-                                        <small>{{ $s['code'] }}@if($s['position'] !== '') · {{ $s['position'] }}@endif
-                                            @if($s['late'] > 0)
-                                                <span class="pr-late" title="{{ __('Total past the grace period this period') }}">{{ $s['late'] }}m {{ __('late') }}</span>
-                                            @endif
-                                            @if($s['leaveDays'] > 0)
-                                                <span class="pr-leave" title="{{ __('Approved leave in this period') }}">{{ __('Leave') }} · {{ rtrim(rtrim(number_format($s['leaveDays'], 2), '0'), '.') }}d</span>
-                                            @endif
-                                            @if($s['review'] > 0)
-                                                <span class="pr-review" title="{{ __('Waiting for review on Attendance — not paid until it is settled') }}">{{ __('In review') }} · {{ $s['review'] }}d</span>
-                                            @endif
-                                        </small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="l">@if($s['shift'])<span class="prx-shift {{ $shiftClass($s['shift']) }}">{{ $s['shift'] }}</span>@else — @endif</td>
-                            <td>{{ $s['workdays'] }}</td>
-                            <td>{{ $s['duration'] }}@if($s['otDur'] !== '')<small>{{ $s['otDur'] }} OT</small>@endif</td>
-                            <td>{{ $s['rate'] !== null ? $peso($s['rate']) : '—' }}<small>{{ $peso($s['dailyRate']) }}/{{ __('day') }}</small></td>
-                            <td class="sepl {{ $s['regular'] ? '' : 'z' }}">{{ $s['regular'] ? $peso($s['regular']) : '—' }}</td>
-                            {!! $money($s['overtime']) !!}
-                            @if($showNight){!! $money($s['night']) !!}@endif
-                            {!! $money($s['rest']) !!}
-                            {!! $money($s['holiday']) !!}
-                            @if($showLeave){!! $money($s['leave']) !!}@endif
-                            <td class="sepl">{{ $peso($s['gross']) }}</td>
-                            <td class="{{ $s['ded'] ? 'ded' : 'z' }}">{{ $s['ded'] ? '−' . $peso($s['ded']) : '—' }}</td>
-                            {!! $money($s['bonus']) !!}
-                            <td class="net">{{ $peso($s['net']) }}</td>
-                        </tr>
-                    @empty
-                        <tr class="prx-empty"><td colspan="{{ $cols }}">{{ __('No payroll records for this week.') }}</td></tr>
-                    @endforelse
-                    </tbody>
-                    @if(count($employees))
-                        <tbody data-fill-gap aria-hidden="true"><tr><td colspan="{{ $cols }}"></td></tr></tbody>
-                        <tfoot>
-                            <tr>
-                                <td class="l" colspan="2">{{ __('Total') }} · {{ count($employees) }}</td>
-                                <td>{{ $summary['workdays'] }}</td>
-                                <td>{{ $dur($summary['minutes']) }}</td>
-                                <td></td>
-                                <td class="sepl">{{ $peso($sumOf('regular')) }}</td>
-                                <td>{{ $peso($summary['overtime']) }}</td>
-                                @if($showNight)<td>{{ $peso($sumOf('night')) }}</td>@endif
-                                <td>{{ $peso($summary['restDayPay'] ?? 0) }}</td>
-                                <td>{{ $peso($summary['holidayPay']) }}</td>
-                                @if($showLeave)<td>{{ $peso($sumOf('leave')) }}</td>@endif
-                                <td class="sepl">{{ $peso($summary['gross']) }}</td>
-                                <td class="ded">−{{ $peso($summary['totalDeductions']) }}</td>
-                                <td>{{ $peso($summary['bonus']) }}</td>
-                                <td>{{ $peso($summary['net']) }}</td>
-                            </tr>
-                        </tfoot>
-                    @endif
-                @endif
-            </table>
-        </div>
-        @unless($isDaily)
-            @include('partials.payroll-sheet')
-        @endunless
+        @include('partials.payroll-sheet')
     </section>
 
     {{-- ── The payslip panel ───────────────────────────────────────────────
@@ -1171,14 +1002,22 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 
     // Delegated, so rows the live feed has replaced still open.
     const list = $('prBreakdown');
+    // From the sheet: the payslip icon on a name, a double-click on the
+    // name, or Enter with the name picked.
     list.addEventListener('click', e => {
-        const row = e.target.closest('tr.pr-row[data-slip]');
+        const b = e.target.closest('.psh-slip');
+        const row = b && b.closest('tr[data-slip]');
+        if (row) { e.stopPropagation(); openSlip(row); }
+    });
+    list.addEventListener('dblclick', e => {
+        const a = e.target.closest('td[data-c="A"]');
+        const row = a && a.closest('tr[data-slip]');
         if (row) openSlip(row);
     });
     list.addEventListener('keydown', e => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.pr-row[data-slip]')) {
-            e.preventDefault();
-            openSlip(e.target);
+        if (e.key === 'Enter' && e.target.matches('td[data-c="A"]')) {
+            const row = e.target.closest('tr[data-slip]');
+            if (row) { e.preventDefault(); openSlip(row); }
         }
     });
 
@@ -1189,7 +1028,7 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
     /** Every worker's slip on the page, once each, in the order listed. */
     function slips() {
         const seen = new Map();
-        list.querySelectorAll('tr.pr-row[data-slip]').forEach(r => {
+        list.querySelectorAll('tr[data-slip]').forEach(r => {
             try {
                 const s = JSON.parse(r.dataset.slip);
                 if (!seen.has(String(s.id))) seen.set(String(s.id), s);
@@ -1331,8 +1170,8 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 })();
 
 // ── Sheet view (partials/payroll-sheet) ────────────────────────────────────
-// Table or Sheet, remembered per browser. In the sheet: pick a cell to see its
-// formula; shift-click down a column to sum a range; arrow keys move; the
+// The breakdown, as a spreadsheet (the only layout since 2026-12-10). Pick a
+// cell to see its formula; shift-click down a column to sum a range; arrow keys move; the
 // Administrator double-clicks Bonus (pay period running now) to add a bonus.
 (function () {
     const list  = document.getElementById('prBreakdown');
@@ -1341,29 +1180,9 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
     const $ = id => document.getElementById(id);
     const peso = v => (v < 0 ? '−' : '') + '₱' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    function show(view) {
-        const isSheet = view === 'sheet';
-        list.dataset.view = isSheet ? 'sheet' : 'table';
-        sheet.hidden = !isSheet;
-        list.querySelectorAll('[data-prx-view]').forEach(b => {
-            const on = b.dataset.prxView === view;
-            b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        try { localStorage.setItem('prx_view', isSheet ? 'sheet' : 'table'); } catch (e) { /* private mode */ }
-        window.dispatchEvent(new Event('resize'));   // _fill_screen re-measures
-    }
-    list.addEventListener('click', e => { const b = e.target.closest('[data-prx-view]'); if (b) show(b.dataset.prxView); });
-    let saved = null;
-    try { saved = localStorage.getItem('prx_view'); } catch (e) { /* private mode */ }
-    if (saved === 'sheet') show('sheet');
-    // A live update patches this card from the server's markup (which has the
-    // sheet hidden): put the chosen view, and the picked cell, back.
-    list.addEventListener('live:updated', () => {
-        let v = 'table';
-        try { v = localStorage.getItem('prx_view') || 'table'; } catch (e) { /* private mode */ }
-        show(v);
-        if (cur && cur.isConnected) pick(cur, false);
-    });
+    // A live update patches this card from the server's markup: put the
+    // picked cell back.
+    list.addEventListener('live:updated', () => { if (cur && cur.isConnected) pick(cur, false); });
 
     const grid = sheet.querySelector('.psh-grid');
     let cur = null, anchor = null;
@@ -1423,7 +1242,7 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
         const tr = td.closest('tr[data-emp]');
         if (!tr) return;
         pop.action = sheet.dataset.bonusUrl.replace('__ID__', tr.dataset.emp);
-        $('pshPopWho').textContent = 'Add a bonus · ' + (tr.querySelector('td[data-c="A"]')?.firstChild?.textContent || '').trim();
+        $('pshPopWho').textContent = 'Add a bonus · ' + (tr.querySelector('td[data-c="A"] .nm b')?.textContent || '').trim();
         pop.reset();
         pop.hidden = false;
         const r = td.getBoundingClientRect();

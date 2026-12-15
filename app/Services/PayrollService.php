@@ -924,7 +924,9 @@ class PayrollService
             if ($isFirst) {
                 $lateMinutes = WorkSchedule::lateMinutes($schedShift, $in, $sess, $dateStr);
             }
-        } elseif ($rec->time_in && ($shift || $day)) {
+        } elseif ($rec->time_in && ($shift || $day) && ($rec->source ?? null) !== 'dtr') {
+            // (A day typed in from a paper DTR has hours, not a clock-in: it
+            // cannot be late, and is not reported so.)
             $in       = Carbon::parse($rec->time_in);
             $expected = Carbon::parse($rec->date)->setTimeFromTimeString($startsAt);
             $allowed  = $expected->copy()->addMinutes($grace);
