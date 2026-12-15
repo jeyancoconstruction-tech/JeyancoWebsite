@@ -435,6 +435,19 @@
                 <span class="nav-pending-badge" id="navPendingBadge" data-count-url="{{ route('employees.register.live') }}"
                       title="{{ __('Workers waiting in Pending') }}" @if($pendingKiosk < 1) style="display:none" @endif>{{ $pendingKiosk }}</span>
             </a>
+            {{-- Overtime (RSC 2026-11-17): schedules and the workers' requests. Administrator only. --}}
+            @if(auth()->user()?->isAdmin())
+                @php
+                    $onOvertime = request()->is('overtime*');
+                    $otPending  = \App\Http\Controllers\OvertimeController::pendingCount();
+                @endphp
+                <a class="nav-link {{ $onOvertime ? 'active' : '' }}" href="{{ route('overtime.index') }}">
+                    <i data-lucide="clock-plus"></i> <span>{{ __('Overtime') }}</span>
+                    @if($otPending > 0)
+                        <span class="nav-pending-badge" title="{{ __('Overtime requests waiting') }}">{{ $otPending }}</span>
+                    @endif
+                </a>
+            @endif
             {{-- Leave & Advances holds its two sections as sub-items, set up
                  like Payroll Records (Michael, 2026-09-26): Cash Advances first,
                  then Leave. They replaced the tab row on the page. Cash Advances

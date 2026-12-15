@@ -69,6 +69,12 @@ Route::middleware(['auth', 'active'])->group(function () {
 // Anything reserved for Admins lives in the 'is_admin' group further down.
 Route::middleware(['auth', 'active'])->group(function () {
 
+    // USER GUIDE (RSC 2026-11-17: 'add user guide/manual in the system') — every
+    // signed-in user can read it; it is listed under System Settings › Help.
+    Route::get('/system-settings/user-guide', fn () => view('user-guide', [
+        'guide' => json_decode((string) file_get_contents(resource_path('data/user-guide.json')), true) ?: ['intro' => '', 'groups' => []],
+    ]))->name('user-guide');
+
     // LIVE UPDATES — the connection every page keeps open so it shows what is
     // true now. /stream is the feed; /revisions is the one-line answer a tab
     // asks for when it has no stream, or has just been looked at again.
@@ -207,6 +213,14 @@ Route::middleware(['auth', 'active'])->group(function () {
 
 // ADMIN ONLY ROUTES — Role-Based Access Control
 Route::middleware(['auth', 'active', 'is_admin'])->group(function () {
+
+    // --- OVERTIME (RSC 2026-11-17): schedules set by the Administrator and
+    // the workers' requests from the kiosk. Payroll reads both.
+    Route::get  ('/overtime',                          [\App\Http\Controllers\OvertimeController::class, 'index'])->name('overtime.index');
+    Route::post ('/overtime/schedules',                [\App\Http\Controllers\OvertimeController::class, 'storeSchedule'])->name('overtime.schedules.store');
+    Route::patch('/overtime/schedules/{schedule}',     [\App\Http\Controllers\OvertimeController::class, 'cancelSchedule'])->name('overtime.schedules.cancel');
+    Route::post ('/overtime/requests',                 [\App\Http\Controllers\OvertimeController::class, 'storeRequest'])->name('overtime.requests.store');
+    Route::post ('/overtime/requests/{overtimeRequest}', [\App\Http\Controllers\OvertimeController::class, 'decide'])->name('overtime.requests.decide');
 
     // --- ACCOUNT MANAGEMENT (Admin issues and manages staff logins) ---
     Route::get   ('/accounts',                 [AccountController::class, 'index'])->name('accounts.index');

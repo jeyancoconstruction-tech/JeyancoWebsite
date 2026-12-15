@@ -534,7 +534,7 @@
             wrong_shift: ['rej', 'att.wrongshift.t'], not_registered: ['rej', 'att.notreg.t'],
             mode_buttons: ['none', 'att.modebtn.t'], no_gps: ['rej', 'att.gps.t'], gps_offline: ['rej', 'att.gps.t'], outside_location: ['rej', 'att.gps.t'],
             wrong_site: ['rej', 'att.site.t'], no_site: ['rej', 'att.nosite.t'], no_site_location: ['rej', 'att.gps.t'],
-            stale_scan: ['warn', 'att.stale.t'],
+            stale_scan: ['warn', 'att.stale.t'], rest_period: ['warn', 'att.rest.t'],
         };
         const [kind, key] = map[r.code] || ['rej', 'bdg.rejected'];
 
@@ -546,6 +546,7 @@
         if (r.code === 'just_timed_out') msg = t('att.justout', { t: r.since });
         if (r.code === 'mode_buttons')   msg = t('att.modebtn');
         if (r.code === 'stale_scan')     msg = t('att.stale');
+        if (r.code === 'rest_period')    msg = t('att.rest', { a: r.since, b: r.until, n: r.left });
 
         const verb = r.code === 'session_done' ? t(key, { s: r.session_label || r.session || '' }) : t(key);
         showResult({ kind, verb, employee: who, notes: [[kind === 'rej' ? 'bad' : 'info', msg]] });

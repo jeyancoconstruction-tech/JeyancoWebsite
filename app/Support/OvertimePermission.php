@@ -32,6 +32,15 @@ final class OvertimePermission
     /** @var array<int, list<array{on: string, allowed: bool}>> oldest first */
     private array $changes = [];
 
+    /** Overtime schedules in force (RSC 2026-11-17): days, window length, who. */
+    private array $schedules = [];
+
+    /** Approved overtime requests: [employee id][date] => hours. */
+    private array $requests = [];
+
+    /** The site of each worker, for the schedules that name a whole site. */
+    private array $siteOf = [];
+
     public static function load(): self
     {
         $me = new self;
@@ -55,7 +64,85 @@ final class OvertimePermission
             $me->changes[$row->employee_id][] = ['on' => $on, 'allowed' => (bool) $row->to_id];
         }
 
+        // The Administrator's schedules and the approved requests also allow
+        // overtime, on their days. The rule starts the day the first of them
+        // was made, never earlier, so no week already paid changes.
+        try {
+            $first = null;
+            foreach (\App\Models\OvertimeSchedule::with('employees')->whereNull('cancelled_at')->get() as $sch) {
+                $me->schedules[] = [
+                    'from' => $sch->date_from->toDateString(), 'to' => $sch->date_to->toDateString(),
+                    'weekdays' => array_map('intval', $sch->weekdays ?? []), 'hours' => $sch->hours(),
+                    'site' => $sch->site_id ? (int) $sch->site_id : null, 'whole' => (bool) $sch->whole_site,
+                    'emps' => array_flip($sch->employees->pluck('id')->map(fn ($v) => (int) $v)->all()),
+                ];
+                $made = $sch->created_at?->toDateString();
+                if ($made && ($first === null || $made < $first)) { $first = $made; }
+            }
+            foreach (\App\Models\OvertimeRequest::where('status', \App\Models\OvertimeRequest::APPROVED)->get(['employee_id', 'date', 'hours', 'created_at']) as $req) {
+                $d = $req->date->toDateString();
+                $me->requests[(int) $req->employee_id][$d] = ($me->requests[(int) $req->employee_id][$d] ?? 0) + (float) $req->hours;
+                $made = $req->created_at?->toDateString();
+                if ($made && ($first === null || $made < $first)) { $first = $made; }
+            }
+            if (collect($me->schedules)->contains(fn ($x) => $x['whole'])) {
+                $me->siteOf = \App\Models\Employee::withTrashed()->pluck('site_id', 'id')->map(fn ($v) => (int) $v)->all();
+            }
+            if ($first !== null && ($me->startsOn === null || $first < $me->startsOn)) {
+                $me->startsOn = $first;
+            }
+        } catch (Throwable $e) {
+            // Before the migration runs: the schedules are not there yet.
+        }
+
         return $me;
+    }
+
+    /** Hours of overtime a schedule or an approved request gives this worker on this day (0 if none). */
+    private function grantedHours(int $employeeId, string $date): float
+    {
+        $hours = (float) ($this->requests[$employeeId][$date] ?? 0);
+        $wd = (int) date('N', strtotime($date));
+        foreach ($this->schedules as $x) {
+            if ($date < $x['from'] || $date > $x['to'] || ($x['weekdays'] && ! in_array($wd, $x['weekdays'], true))) {
+                continue;
+            }
+            $names = isset($x['emps'][$employeeId]) || ($x['whole'] && $x['site'] && ($this->siteOf[$employeeId] ?? null) === $x['site']);
+            if ($names) {
+                $hours = max($hours, $x['hours']);
+            }
+        }
+
+        return $hours;
+    }
+
+    /** Whether the standing "Allow overtime" switch is on for this worker on this day. */
+    private function standing(int $employeeId, string $date): bool
+    {
+        $allowed = false;
+        foreach ($this->changes[$employeeId] ?? [] as $change) {
+            if ($change['on'] > $date) {
+                break;
+            }
+            $allowed = $change['allowed'];
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * The most overtime hours payroll may count for this worker on this day:
+     * null for no limit (before the rule, or the standing switch is on),
+     * otherwise what the schedule's window or the approved request gives.
+     */
+    public function capOn(int $employeeId, string $date): ?float
+    {
+        if ($this->startsOn === null || $date < $this->startsOn || $this->standing($employeeId, $date)) {
+            return null;
+        }
+        $h = $this->grantedHours($employeeId, $date);
+
+        return $h > 0 ? $h : null;
     }
 
     /** The day from which only the workers allowed take overtime; null while everybody still does. */
@@ -71,15 +158,7 @@ final class OvertimePermission
             return true;   // before there was a rule
         }
 
-        $allowed = false;   // nobody is, until they are allowed
-
-        foreach ($this->changes[$employeeId] ?? [] as $change) {
-            if ($change['on'] > $date) {
-                break;
-            }
-            $allowed = $change['allowed'];
-        }
-
-        return $allowed;
+        // The standing switch, or a schedule / approved request for that day.
+        return $this->standing($employeeId, $date) || $this->grantedHours($employeeId, $date) > 0;
     }
 }

@@ -190,6 +190,85 @@ class KioskPortalController extends Controller
         ]);
     }
 
+    /**
+     * GET /api/kiosk/overtime?scan_token=… — what the worker may ask for today
+     * (RSC 2026-11-17: "request for overtime"): until-times after their shift,
+     * any overtime already scheduled for them, and today's request.
+     */
+    public function overtime(Request $request): JsonResponse
+    {
+        $employee = KioskScan::employee($request->query('scan_token'));
+        if (! $employee) {
+            return $this->stale();
+        }
+
+        $today = now()->toDateString();
+        $end   = Carbon::parse($today . ' ' . substr((string) ($employee->shift?->pm_ends_at ?? '17:00:00'), 0, 5));
+        $options = [];
+        foreach ([1, 2, 3, 4] as $h) {
+            $u = $end->copy()->addHours($h);
+            $options[] = ['value' => $u->format('H:i'), 'label' => $u->format('g:i A'), 'hours' => $h];
+        }
+
+        $scheduled = \App\Models\OvertimeSchedule::with('employees:employees.id')->whereNull('cancelled_at')
+            ->whereDate('date_from', '<=', $today)->whereDate('date_to', '>=', $today)->get()
+            ->first(fn ($s) => $s->coversDate($today)
+                && ($s->employees->contains('id', $employee->id) || ($s->whole_site && (int) $s->site_id === (int) $employee->site_id)));
+        $mine = \App\Models\OvertimeRequest::where('employee_id', $employee->id)->whereDate('date', $today)->latest('id')->first();
+
+        return response()->json([
+            'success'   => true,
+            'employee'  => ['id' => $employee->id, 'name' => $employee->name, 'position' => $employee->position ?: 'Worker'],
+            'shift_end' => $end->format('g:i A'),
+            'from'      => $end->format('H:i'),
+            'options'   => $options,
+            'reasons'   => \App\Models\OvertimeRequest::REASONS,
+            'scheduled' => $scheduled ? ['window' => $scheduled->window(), 'reason' => $scheduled->reason] : null,
+            'today'     => $mine ? ['status' => $mine->status, 'window' => $mine->window()] : null,
+        ]);
+    }
+
+    /** POST /api/kiosk/overtime {scan_token, until, reason} */
+    public function storeOvertime(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'scan_token' => 'required|string|max:64',
+            'until'      => 'required|date_format:H:i',
+            'reason'     => ['required', Rule::in(array_keys(\App\Models\OvertimeRequest::REASONS))],
+        ]);
+
+        $employee = KioskScan::employee($data['scan_token']);
+        if (! $employee) {
+            return $this->stale();
+        }
+
+        $today = now()->toDateString();
+        if (\App\Models\OvertimeRequest::where('employee_id', $employee->id)->whereDate('date', $today)
+                ->where('status', \App\Models\OvertimeRequest::PENDING)->exists()) {
+            return response()->json(['success' => false, 'code' => 'already',
+                'message' => 'You already asked for overtime today. The office will answer it.']);
+        }
+
+        $from = substr((string) ($employee->shift?->pm_ends_at ?? '17:00:00'), 0, 5);
+        $req  = OvertimeController::fileRequest($employee, $today, $from, $data['until'],
+            \App\Models\OvertimeRequest::REASONS[$data['reason']], null);
+
+        try {
+            \App\Models\AuditLog::record('Overtime', 'created', sprintf('Overtime requested at the kiosk by %s for %s (%s).',
+                $employee->name, $req->window(), $req->reason));
+            foreach (User::where('is_active', true)->get() as $user) {
+                if ($user->isAdmin()) {
+                    KioskAlert::fire($user, 'kiosk_overtime', 'Overtime request from ' . $employee->name,
+                        $req->window() . ' today · ' . $req->reason);
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Sent to the office for approval.', 'window' => $req->window()]);
+    }
+
     private function recent(int $employeeId): array
     {
         return Complaint::where('employee_id', $employeeId)

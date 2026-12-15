@@ -1,0 +1,1487 @@
+{
+ "intro": "This guide explains how to use each part of the system. Every screen is shown with lettered labels; the letters on the picture match the lettered descriptions below it. The administrative pages are used by the Administrator and HR personnel after signing in, while the attendance kiosk is used on-site by the workers themselves. Sections marked NEW were added after the Final Oral Defense (December 2026).",
+ "groups": [
+  {
+   "title": "GETTING STARTED",
+   "sections": [
+    {
+     "title": "Login Page",
+     "intro": "The Login page is the entry point for every user of the system. Sign in using the registered username or email and password; after signing in, the user is taken only to the modules allowed for their role.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p01",
+       "items": [
+        [
+         "a",
+         "System highlights — shows the Jeyanco Construction name and what the system does: biometric time-in and time-out, DOLE-compliant pay, and GPS monitoring of project sites."
+        ],
+        [
+         "b",
+         "Username or email — type the registered username or email address of the account."
+        ],
+        [
+         "c",
+         "Password — type the password; the eye icon shows or hides what was typed."
+        ],
+        [
+         "d",
+         "Remember me — keeps the account signed in on a trusted device."
+        ],
+        [
+         "e",
+         "Forgot password? — lets the user recover access without asking the administrator."
+        ],
+        [
+         "f",
+         "Sign in — signs in with the details entered. Repeated failed attempts lock the account for a short time."
+        ],
+        [
+         "g",
+         "Sign in with Google — signs in through a linked Google account, when enabled by the administrator in System Settings."
+        ],
+        [
+         "h",
+         "Contact your administrator — for users without an account; accounts are created only by the administrator."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Administrator Dashboard",
+     "intro": "After signing in, the administrator is taken to the Dashboard. It shows the state of the workforce for the day, live attendance from the kiosks and the location of every project site, and gives access to every module.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p02",
+       "items": [
+        [
+         "a",
+         "Navigation menu — groups the modules into Workforce, Project, Payroll, Insights and System; an arrow opens a sub-menu."
+        ],
+        [
+         "b",
+         "Global search — searches employees, records and pages from anywhere in the system."
+        ],
+        [
+         "c",
+         "Help guide — opens the in-system help for the current page."
+        ],
+        [
+         "d",
+         "Dark mode — switches between the light and dark theme."
+        ],
+        [
+         "e",
+         "Notifications — lists in-app notifications; the red number is the count of unread ones."
+        ],
+        [
+         "f",
+         "Account menu — the signed-in account; opens My Profile and Log Out."
+        ],
+        [
+         "g",
+         "Summary cards — active workers, employees present today versus yesterday, those still timed in, this week's payout, outstanding vale and kiosks online."
+        ],
+        [
+         "h",
+         "Attendance · Last 7 Days — daily attendance over the past week; the Analytics link opens the full charts."
+        ],
+        [
+         "i",
+         "Live Attendance — lists worker scans as they arrive from the fingerprint kiosks."
+        ],
+        [
+         "j",
+         "Project Sites map — shows every site with its geofence range and the number of kiosks assigned to it."
+        ],
+        [
+         "k",
+         "Map legend — tells kiosks in or out of range and with or without a GPS signal."
+        ],
+        [
+         "l",
+         "Jeyanco Bot — opens the assistant from any page."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "WORKFORCE",
+   "sections": [
+    {
+     "title": "Employees",
+     "intro": "The Employees page keeps the roster of all workers. Here the administrator registers, edits, transfers and removes employees.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p04",
+       "items": [
+        [
+         "a",
+         "Export to Excel — downloads the current list as an Excel file."
+        ],
+        [
+         "b",
+         "Register employee — opens the seven-step registration form (see Register Employee)."
+        ],
+        [
+         "c",
+         "Status cards — Active (on the payroll), Pending from Kiosk (waiting for details or fingerprints) and Removed (kept and can be restored); clicking a card switches the list."
+        ],
+        [
+         "d",
+         "Site filter — shows only the employees of one site."
+        ],
+        [
+         "e",
+         "Search employee — finds a worker by name."
+        ],
+        [
+         "f",
+         "Select — selects several employees at once to transfer site, change shift or labor type, or allow overtime."
+        ],
+        [
+         "g",
+         "Employee list — shows each worker's site, labor type, shift, hourly rate, fingerprint slot and logs; clicking a name opens a summary card."
+        ],
+        [
+         "h",
+         "Actions — add a bonus, edit, or remove the employee."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Register Employee",
+     "intro": "Clicking Register employee opens a guided form of seven steps. Only the first two steps are required, so a worker can be put on the payroll right away and the other details completed later.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p05",
+       "items": [
+        [
+         "a",
+         "Steps — Type, Employment, Personal, Address, Gov't IDs, Contact and Review; the blue bar shows the current step."
+        ],
+        [
+         "b",
+         "Required tag — marks the steps that must be filled in."
+        ],
+        [
+         "c",
+         "Employment type — choose Regular (stays on the active list until removed) or Contractual (leaves the active list when the contract ends)."
+        ],
+        [
+         "d",
+         "Date hired — the first day of work of the employee."
+        ],
+        [
+         "e",
+         "Cancel / Next — closes the form or moves to the next step. Step 2 asks for the name, labor type, position, site, shift and hourly rate."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Employee Profile",
+     "intro": "Clicking an employee's name and opening the full profile shows the complete record of one worker.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p06",
+       "items": [
+        [
+         "a",
+         "Profile header — name, employee number, labor type and site, with badges for status, employment type, shift and fingerprints enrolled."
+        ],
+        [
+         "b",
+         "Employees / Edit — goes back to the list or edits the record. Changes to pay, shift and site apply from the next day worked. Under Government IDs, \"No government contributions yet\" stops the SSS, PhilHealth and Pag-IBIG deductions for a worker not yet registered with them; untick it once their numbers are in."
+        ],
+        [
+         "c",
+         "Payroll this week — days, hours, overtime, gross pay, deductions and net pay for the current week."
+        ],
+        [
+         "d",
+         "Detail cards — Personal, Contact & emergency, Address and Government IDs; each card shows how many fields are filled in."
+        ],
+        [
+         "e",
+         "Employment — labor type, position, rate, daily wage, shift, date hired, site and vale balance."
+        ],
+        [
+         "f",
+         "Fingerprints — the fingerprint slots enrolled on the kiosk."
+        ],
+        [
+         "g",
+         "Profile — how complete the employee's record is."
+        ],
+        [
+         "h",
+         "Recent scans — the worker's latest time-ins and time-outs."
+        ]
+       ],
+       "notes": []
+      }
+     ],
+     "updated": true
+    },
+    {
+     "title": "Attendance Monitoring",
+     "intro": "The Attendance page lets the administrator follow attendance as it is recorded by the kiosks and fix incomplete records before payroll.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p14",
+       "items": [
+        [
+         "a",
+         "Shift schedule — hours of the day and night shifts, the break, and when overtime begins."
+        ],
+        [
+         "b",
+         "Edit in Payroll Settings — opens the page where the schedule is set."
+        ],
+        [
+         "c",
+         "Status cards — Present today, Working now, On break, Absent today and Needs review."
+        ],
+        [
+         "d",
+         "Today / History — switches between today's records and past days."
+        ],
+        [
+         "e",
+         "Search and site — finds an employee or shows one site only."
+        ],
+        [
+         "f",
+         "Status filter — All, Working, On break, Needs review or Done."
+        ],
+        [
+         "g",
+         "Shift filter — All shifts, Day or Night."
+        ],
+        [
+         "h",
+         "Attendance table — each employee's AM/PM time in and out, hours and status."
+        ],
+        [
+         "i",
+         "Row details — clicking a row shows both sessions, a timeline and every scan. From here, a missing break may be accepted or declined, an auto-closed session confirmed or corrected, and a mistaken day deleted."
+        ]
+       ],
+       "notes": [
+        "Only settled records are paid, so all records under Needs review should be resolved before running payroll.",
+        "Days typed in from a paper Daily Time Record (not scanned at a kiosk) carry a yellow DTR mark on the row, and Payroll Records shows a note for the weeks that have them."
+       ]
+      }
+     ],
+     "updated": true
+    },
+    {
+     "title": "Overtime",
+     "isNew": true,
+     "intro": "The Overtime page (Workforce › Overtime, Administrator only) sets who may work overtime, on which days and at what time, and decides the overtime the workers ask for at the kiosk. Payroll pays overtime only where the office said yes.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "overtime",
+       "items": [
+        [
+         "a",
+         "Schedules / Requests / History — the three tabs; the red number is the count of requests waiting."
+        ],
+        [
+         "b",
+         "New overtime schedule — the first and last day, and optionally only some days of the week."
+        ],
+        [
+         "c",
+         "Overtime starts / ends — the time window; its length is the most overtime paid a day."
+        ],
+        [
+         "d",
+         "Site and Who — every worker of a site, or selected workers (the list follows the site picked)."
+        ],
+        [
+         "e",
+         "Reason — why the overtime is needed; it is recorded with the schedule in the Audit Log."
+        ],
+        [
+         "f",
+         "Scheduled overtime — each schedule with its days, time, site, workers and status (Active, Upcoming, Ended, Cancelled); Cancel stops one."
+        ],
+        [
+         "g",
+         "Requests — overtime asked at the kiosk or filed by the office for a worker; Approve or Reject each one."
+        ],
+        [
+         "h",
+         "History — every decided request, with who decided it and when."
+        ]
+       ],
+       "notes": [
+        "On a scheduled or approved day, the hours worked past the shift are paid as overtime (125%), up to the hours given. Without a schedule, an approved request, or the Allow overtime switch on Employees, hours past the shift are not paid as overtime."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ATTENDANCE KIOSK",
+   "sections": [
+    {
+     "title": "Kiosk Attendance Screen",
+     "intro": "The kiosk is the fingerprint device installed on-site. It needs no sign-in; workers simply touch the sensor to time in or out. The main screen shows who has recorded attendance at the site for the day.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p07",
+       "items": [
+        [
+         "a",
+         "Company and site — the site to which the kiosk is assigned."
+        ],
+        [
+         "b",
+         "Clock — current time and date, taken from the server."
+        ],
+        [
+         "c",
+         "Session — the current session, such as Morning."
+        ],
+        [
+         "d",
+         "Sensor / Server — shows that the fingerprint sensor and the server can be reached."
+        ],
+        [
+         "e",
+         "Language — switches between English (EN) and Tagalog (TL)."
+        ],
+        [
+         "f",
+         "Theme — switches between light and dark mode."
+        ],
+        [
+         "g",
+         "Full screen — shows the kiosk in full screen."
+        ],
+        [
+         "h",
+         "Filter chips — show all workers, or only those Working, on Lunch or Not back."
+        ],
+        [
+         "i",
+         "Today at this Site — each worker's AM/PM time in and out and status; the worker who just scanned moves to the top."
+        ],
+        [
+         "j",
+         "Reminder — tells workers they can touch the sensor anytime to time in or out."
+        ],
+        [
+         "k",
+         "Kiosk menu — Attendance, My DTR, Report and Enroll; appears when the screen is tapped."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Scanning In or Out",
+     "intro": "No button needs to be pressed before scanning. When a worker places a finger on the sensor and is identified, a card appears asking whether to time in or out.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p08",
+       "items": [
+        [
+         "a",
+         "Worker details — name, labor type, shift and employee number of the worker identified."
+        ],
+        [
+         "b",
+         "Time — the time that will be recorded."
+        ],
+        [
+         "c",
+         "Standing note — the worker's status, such as not yet timed in for the morning session."
+        ],
+        [
+         "d",
+         "Time In — records the time in; the most likely action is filled in blue."
+        ],
+        [
+         "e",
+         "Time Out — records the time out."
+        ],
+        [
+         "f",
+         "Countdown — closes the card automatically if nothing is chosen."
+        ],
+        [
+         "g",
+         "Cancel — closes the card right away."
+        ]
+       ],
+       "notes": [
+        "The administrator may also set the kiosk to automatic mode in System Settings, where the scan alone fills the next time slot."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Scan Result",
+     "intro": "After the worker chooses an action, the kiosk confirms the result. Both cards close by themselves after four seconds.",
+     "parts": [
+      {
+       "caption": "(a) Recorded",
+       "image": "p09",
+       "items": [
+        [
+         "a",
+         "Action — a blue check mark and the action taken, such as AM In."
+        ],
+        [
+         "b",
+         "Time recorded — the exact time saved for the worker."
+        ],
+        [
+         "c",
+         "Name and greeting — the worker's name and when paid hours begin."
+        ],
+        [
+         "d",
+         "Tags — site, session, and confirmation that the server's time was used."
+        ]
+       ],
+       "notes": []
+      },
+      {
+       "caption": "(b) Not accepted",
+       "image": "p10",
+       "items": [
+        [
+         "e",
+         "Reason — why the scan was refused, such as finger not recognised, already timed in, not assigned to the site, location not confirmed, or the 1-hour rest period not yet over."
+        ],
+        [
+         "f",
+         "What to do next — instruction for the worker, such as try again or go to the Enroll tab."
+        ],
+        [
+         "g",
+         "Closes in 4s — the card closes by itself."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "My DTR, Report and Enroll",
+     "intro": "Apart from attendance, the kiosk has three more functions. Each one is opened by scanning the worker's own finger, and the kiosk returns to the attendance screen when left idle.",
+     "parts": [
+      {
+       "caption": "(a) My DTR",
+       "image": "p11",
+       "items": [
+        [
+         "a",
+         "Verified worker — the worker whose record is shown."
+        ],
+        [
+         "b",
+         "This week / Last week — switches the week shown."
+        ],
+        [
+         "c",
+         "Daily time record — AM in, AM out, PM in, PM out and hours of each day. Only the worker's own record is shown."
+        ],
+        [
+         "d",
+         "I am done — Close — closes the record; it also closes by itself after a short time."
+        ],
+        [
+         "e",
+         "Kiosk menu — the active function is highlighted."
+        ]
+       ],
+       "notes": []
+      },
+      {
+       "caption": "(b) Report",
+       "image": "p12",
+       "items": [
+        [
+         "f",
+         "Scan to send — the worker touches the sensor first so the report is sent with their name."
+        ],
+        [
+         "g",
+         "Report a problem — Safety issue, Broken tool, Wrong time, Pay concern, Materials or Others. The report appears in the Complaints module. The first tile, Request overtime today, sends an overtime request instead (see Requesting Overtime at the Kiosk)."
+        ],
+        [
+         "h",
+         "Lock note — the categories unlock after the worker scans."
+        ]
+       ],
+       "notes": []
+      },
+      {
+       "caption": "(c) Enroll",
+       "image": "p13",
+       "items": [
+        [
+         "i",
+         "Capture prompt — tells the worker what to do with the finger."
+        ],
+        [
+         "j",
+         "Progress — the four steps: Touch, Lift, Again, Done."
+        ],
+        [
+         "k",
+         "Need fingerprints — workers assigned to the site who still need fingerprints. Two different fingers are enrolled per worker; the first one changes the worker from Pending to Active."
+        ],
+        [
+         "l",
+         "Refresh — reloads the list."
+        ]
+       ],
+       "notes": []
+      }
+     ],
+     "updated": true
+    },
+    {
+     "title": "Rest Period",
+     "isNew": true,
+     "intro": "Every worker takes a 1-hour rest between the morning and the afternoon session. The rest starts when the worker times out for it.",
+     "parts": [
+      {
+       "caption": null,
+       "image": null,
+       "items": [
+        [
+         "a",
+         "Time out for the rest — the worker scans out at the end of the morning session as usual."
+        ],
+        [
+         "b",
+         "Back too early — scanning in again before a full hour has passed records nothing; the kiosk shows REST PERIOD · 1 HOUR with the time the worker may time in again and the minutes left."
+        ],
+        [
+         "c",
+         "After the hour — the afternoon time-in is accepted as usual."
+        ],
+        [
+         "d",
+         "No rest taken — a day with no scans for the rest is flagged on the Attendance page for the HR personnel to review."
+        ]
+       ],
+       "notes": [
+        "The length of the rest is the break set for the shift in Payroll Settings › Work Schedule, never shorter than 1 hour."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Requesting Overtime at the Kiosk",
+     "isNew": true,
+     "intro": "A worker who needs to stay after the shift asks for overtime at the kiosk, in the Report tab. Nothing has to be typed.",
+     "parts": [
+      {
+       "caption": null,
+       "image": null,
+       "items": [
+        [
+         "a",
+         "Scan — open Report and touch the sensor so the request carries the worker's name."
+        ],
+        [
+         "b",
+         "Request overtime today — the first tile of the list."
+        ],
+        [
+         "c",
+         "Until what time — pick 1 to 4 hours after the end of the worker's shift."
+        ],
+        [
+         "d",
+         "Why — Unfinished work, Engineer asked, Concrete pouring, Deadline or Other."
+        ],
+        [
+         "e",
+         "Send request — the request goes to Overtime › Requests on the web, and the administrators are notified."
+        ],
+        [
+         "f",
+         "Answer — when the worker scans in Report again, the kiosk shows whether the request was approved."
+        ]
+       ],
+       "notes": [
+        "If overtime is already scheduled for the worker today, the kiosk says so and no request is needed."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "LEAVE AND ADVANCES",
+   "sections": [
+    {
+     "title": "Leave",
+     "intro": "The Leave & Advances menu contains Cash Advances, Leave and Complaints. The Leave page is used to file and track the leaves of employees.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p15",
+       "items": [
+        [
+         "a",
+         "Leave & Advances menu — opens Cash Advances, Leave and Complaints; the red number is the count of open complaints."
+        ],
+        [
+         "b",
+         "File Leave — select the employee and leave type, pick the days on the calendar, enter the reason and mark if paid. The leave takes effect right away."
+        ],
+        [
+         "c",
+         "Filters — search by employee and filter by status, type and date range."
+        ],
+        [
+         "d",
+         "Leave list — employee, type, period, days, paid tag, status and who filed it."
+        ],
+        [
+         "e",
+         "Cancel / Restore — cancels a leave, or restores a cancelled one."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Cash Advances",
+     "intro": "The Cash Advances page tracks larger advances that are paid back over several payrolls. These are separate from vale, which is settled within one pay period.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p16",
+       "items": [
+        [
+         "a",
+         "New Cash Advance — set the amount, the instalment, whether it is collected every payroll or monthly, and when collection starts."
+        ],
+        [
+         "b",
+         "Vale note — reminds that vale is handled in Payroll Settings."
+        ],
+        [
+         "c",
+         "Summary cards — Active advances, Outstanding balance, Total issued and Collected."
+        ],
+        [
+         "d",
+         "Filters — search by employee and filter by status."
+        ],
+        [
+         "e",
+         "Advances list — amount, balance and percent paid, instalment, schedule, date issued and status."
+        ],
+        [
+         "f",
+         "More actions — record a payment made at the office or view the payment history of the advance."
+        ]
+       ],
+       "notes": [
+        "The balance goes down by itself every time payroll collects an instalment."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Complaints",
+     "intro": "The Complaints page receives the reports sent by workers through the Report function of the kiosk, and is where the office answers them.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p17",
+       "items": [
+        [
+         "a",
+         "Summary cards — Open, Answered this week, Safety open and Average answer time."
+        ],
+        [
+         "b",
+         "Status and grouping — show Open, Resolved or All, grouped by Site or Employee."
+        ],
+        [
+         "c",
+         "Filters — filter by site and topic, or search an employee."
+        ],
+        [
+         "d",
+         "Complaints list — each report with its message, topic, time sent, kiosk and status."
+        ],
+        [
+         "e",
+         "Complaint details — worker, reference number, topic, kiosk it came from, and the message."
+        ],
+        [
+         "f",
+         "Timeline — when the complaint was received and whether it was answered."
+        ],
+        [
+         "g",
+         "Answer for the worker — what was done or what the worker should do next; shown on the kiosk when the worker scans in Report."
+        ],
+        [
+         "h",
+         "Open DTR / Save answer / Answer & resolve — opens the worker's time record, saves the answer, or answers and closes the complaint."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PROJECT",
+   "sections": [
+    {
+     "title": "Site Management",
+     "intro": "The Sites page defines the project sites where workers and kiosks are assigned. The site location and range are used to check every kiosk scan.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p18",
+       "items": [
+        [
+         "a",
+         "Project name — Step 1: type the name of the site."
+        ],
+        [
+         "b",
+         "Location — Step 2: type a place or address, or tap the exact spot on the map."
+        ],
+        [
+         "c",
+         "Budget / Expected length — optional budget and project length."
+        ],
+        [
+         "d",
+         "Add site — saves the new site."
+        ],
+        [
+         "e",
+         "Map — every pinned site with its geofence range and number of kiosks."
+        ],
+        [
+         "f",
+         "Site filter — shows one site or all sites on the map."
+        ],
+        [
+         "g",
+         "Legend — kiosks in or out of range and with or without GPS signal."
+        ],
+        [
+         "h",
+         "All Sites — each site's address, coordinates, employees and budget."
+        ],
+        [
+         "i",
+         "Edit / Remove — edits or removes a site; its employees move to Unassigned and are not deleted."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PAYROLL",
+   "sections": [
+    {
+     "title": "Payroll Records",
+     "intro": "The Payroll Records menu contains Records, Remittance Tracker and Reports. The Records page turns the attendance of a period into pay, based on the rates in Payroll Settings.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p19",
+       "items": [
+        [
+         "a",
+         "Weekly / Daily — switches the payroll view."
+        ],
+        [
+         "b",
+         "Period — the week shown; the arrows move to the previous or next period."
+        ],
+        [
+         "c",
+         "Filters — show one site or search an employee."
+        ],
+        [
+         "d",
+         "Export register — downloads the payroll register as Excel."
+        ],
+        [
+         "e",
+         "Preview & Download — prints a single payslip, all payslips of the period, or the payroll register."
+        ],
+        [
+         "f",
+         "Net payroll — total net pay broken into regular pay, OT and premiums, bonus and deductions."
+        ],
+        [
+         "g",
+         "Pay cards — gross pay, deductions, overtime, holiday pay, rest day pay, bonus, employees paid and hours / man-days."
+        ],
+        [
+         "h",
+         "Needs review notice — days still waiting for review are not yet paid; Open Needs review goes straight to them."
+        ],
+        [
+         "i",
+         "Breakdown sheet — each employee's pay laid out as a spreadsheet: column letters, row numbers and a formula bar that shows how a picked cell was computed; shift-clicking down a column gives its Sum, Count and Average. The payslip icon on a name (or double-clicking the name) opens the full payslip, which can be printed or saved as PDF. Late, leave and in-review notes appear under the name. The Administrator can double-click Bonus to add a bonus for the pay period running now."
+        ]
+       ],
+       "notes": []
+      }
+     ],
+     "updated": true
+    },
+    {
+     "title": "Remittance Tracker",
+     "intro": "The Remittance Tracker follows the government contributions and taxes deducted from pay until they are remitted to SSS, PhilHealth, Pag-IBIG and BIR.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p20",
+       "items": [
+        [
+         "a",
+         "Contribution month — the month shown; a pay week counts in the month it ends."
+        ],
+        [
+         "b",
+         "Download reports — downloads remittance reports for filing."
+        ],
+        [
+         "c",
+         "Summary cards — Total to remit, Paid, Upcoming and To remit (due)."
+        ],
+        [
+         "d",
+         "Agencies — form used, employees covered, amount, reminder date, status and payment. Click an agency to see each employee's share or to mark it paid with the reference/PRN number, amount, date, channel and receipt."
+        ],
+        [
+         "e",
+         "Year at a glance — shows per agency and month if it is paid, due, upcoming or had nothing to remit."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Payroll Reports",
+     "intro": "The Reports page summarizes payroll and attendance over a chosen period.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p21",
+       "items": [
+        [
+         "a",
+         "Export Excel / Print PDF — exports or prints the report shown."
+        ],
+        [
+         "b",
+         "Report tabs — Employees DTR, Payroll by Employee, Labor Cost by Site, Overtime, Deductions and Cash Advances."
+        ],
+        [
+         "c",
+         "Period — Weekly or Monthly, with arrows to change the period."
+        ],
+        [
+         "d",
+         "Filters — show one site or search an employee."
+        ],
+        [
+         "e",
+         "Summary cards — employees, days worked, regular hours, overtime, late, absences and missing scans."
+        ],
+        [
+         "f",
+         "Report table — each employee's site and shift, days worked or missed this week, and totals. Click an employee to open their DTR."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PAYROLL SETTINGS",
+   "sections": [
+    {
+     "title": "Multipliers and Deductions",
+     "intro": "Payroll Settings holds the values used to compute pay. It has four pages: Multipliers & Deductions, Work Schedule, Labor Types and Holidays.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p22",
+       "items": [
+        [
+         "a",
+         "Payroll Settings menu — opens the four settings pages."
+        ],
+        [
+         "b",
+         "Statutory defaults — when on, the rates follow what is set by law."
+        ],
+        [
+         "c",
+         "Premium multipliers — overtime, night differential and rest day multipliers."
+        ],
+        [
+         "d",
+         "Deductions — employee share of SSS, PhilHealth and Pag-IBIG, and the withholding tax switch."
+        ],
+        [
+         "e",
+         "Effectivity — the date from which the new values apply."
+        ],
+        [
+         "f",
+         "Net pay computation flow — shows how attendance hours become gross pay and then net pay."
+        ],
+        [
+         "g",
+         "Effectivity note — a change adds a new row and never overwrites the old one, so past payrolls stay correct. Every change goes to the Audit Logs."
+        ],
+        [
+         "h",
+         "Cancel / Save changes — discards or saves the changes."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Work Schedule",
+     "intro": "The Work Schedule page defines each shift and the payroll cutoff.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p23",
+       "items": [
+        [
+         "a",
+         "Day shift — start, end, grace period, regular hours and break. The break is the workers' mandatory 1-hour rest period: it cannot be saved shorter than 1 hour, and the kiosk holds every worker to it."
+        ],
+        [
+         "b",
+         "Night shift — same settings for the shift that crosses midnight."
+        ],
+        [
+         "c",
+         "Shift summary — hours and paid hours of each shift."
+        ],
+        [
+         "d",
+         "Payroll cutoff — the cycle (weekly or daily) and the day the week starts, which also sets the rest day."
+        ],
+        [
+         "e",
+         "Auto-count OT — when on, hours past the standard count as overtime automatically."
+        ],
+        [
+         "f",
+         "Save Work Schedule — saves the changes."
+        ]
+       ],
+       "notes": [
+        "Regular hours are the divisor for the hourly rate and the point where overtime begins. Lateness is reported, not deducted."
+       ]
+      }
+     ],
+     "updated": true
+    },
+    {
+     "title": "Labor Types",
+     "intro": "The Labor Types page sets the daily rate of each type of worker.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p24",
+       "items": [
+        [
+         "a",
+         "Name and Daily Rate — type the labor type and its daily rate."
+        ],
+        [
+         "b",
+         "Hourly / OT / Rank — computed automatically: hourly = daily ÷ 8, OT = hourly × 1.25."
+        ],
+        [
+         "c",
+         "Add Labor Type — saves the new labor type."
+        ],
+        [
+         "d",
+         "Rate range — lowest, highest and middle rates."
+        ],
+        [
+         "e",
+         "Search and sort — find a type, or sort by rate or A–Z."
+        ],
+        [
+         "f",
+         "Rate ladder — all labor types from the highest to the lowest rate. A rate change applies from the next payroll."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Holidays",
+     "intro": "The Holidays page loads the official Philippine holidays from Google Calendar. Regular holidays are paid at 200% and special days at 130%.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p25",
+       "items": [
+        [
+         "a",
+         "Sync Google / Enable All / Disable All — reloads the holidays or turns all of them on or off."
+        ],
+        [
+         "b",
+         "Month strip — jumps to a month; the dots mark its holidays."
+        ],
+        [
+         "c",
+         "Calendar controls — previous/next month, Today, year, and the color legend."
+        ],
+        [
+         "d",
+         "Monthly calendar — click a holiday to switch it on or off."
+        ],
+        [
+         "e",
+         "Counters — active, off, regular and special holidays."
+        ],
+        [
+         "f",
+         "Coming up — the next holidays and days remaining; each has an on/off switch."
+        ],
+        [
+         "g",
+         "Sync status — when the list was last synced with Google."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "INSIGHTS",
+   "sections": [
+    {
+     "title": "Analytics",
+     "intro": "The Analytics page shows attendance and payroll in charts so patterns over time are easy to see.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p26",
+       "items": [
+        [
+         "a",
+         "Live data — shows the values come from the current records."
+        ],
+        [
+         "b",
+         "Filters — date range, site, shift and employee status; click Apply filters."
+        ],
+        [
+         "c",
+         "Summary cards — total employees, present, absent, late, overtime, hours worked and payroll cost."
+        ],
+        [
+         "d",
+         "Attendance trends — daily employee presence over the period."
+        ],
+        [
+         "e",
+         "Late / absent trends — punctuality issues over time."
+        ],
+        [
+         "f",
+         "Hours worked by shift — day versus night shift."
+        ],
+        [
+         "g",
+         "Site performance — attendance rate of each site."
+        ],
+        [
+         "h",
+         "Payroll summary — gross versus net pay each week."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "Jeyanco Bot",
+     "intro": "Jeyanco Bot is an assistant that answers questions about the system's data. It can be opened from the floating button on any page or in full screen.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p27",
+       "items": [
+        [
+         "a",
+         "Connected to DB — answers come from the actual records in the database."
+        ],
+        [
+         "b",
+         "Prompts / New Chat — shows ready prompts or starts a new conversation."
+        ],
+        [
+         "c",
+         "Quick Actions — categories: Workforce, Payroll, Attendance, Reports, Security, Settings and System."
+        ],
+        [
+         "d",
+         "Ready prompts — click a question, such as Total employees or Highest paid."
+        ],
+        [
+         "e",
+         "Chat area — the bot's replies."
+        ],
+        [
+         "f",
+         "Message box — type any question and press Enter or the send button."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SYSTEM",
+   "sections": [
+    {
+     "title": "Device Monitoring",
+     "intro": "The Device Monitoring page lets the administrator check the kiosks deployed on the sites. A kiosk is Online if heard from within 1.5 minutes, Late within 1.5 to 3 minutes, and Offline after 3 minutes.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p28",
+       "items": [
+        [
+         "a",
+         "Status banner — states whether all kiosks are reporting; Refresh checks again."
+        ],
+        [
+         "b",
+         "Summary cards — kiosks online, scans this workday and GPS fix."
+        ],
+        [
+         "c",
+         "How status is decided — the Online, Late and Offline rules."
+        ],
+        [
+         "d",
+         "Kiosk console — choose the kiosk to view."
+        ],
+        [
+         "e",
+         "Full screen / Open screen — enlarges the kiosk view or opens it in a new tab."
+        ],
+        [
+         "f",
+         "Kiosk screen — a view-only copy of the kiosk's screen; nothing can be recorded here."
+        ],
+        [
+         "g",
+         "Kiosk status — status, last heartbeat, when it received the settings, and GPS."
+        ],
+        [
+         "h",
+         "Map — where the kiosk is compared with the site's range."
+        ],
+        [
+         "i",
+         "Today at this kiosk — scans received today; filter by In, Out or Rejected."
+        ],
+        [
+         "j",
+         "All kiosks — every kiosk with its site, heartbeat, scans, last scan and GPS; those needing attention come first."
+        ]
+       ],
+       "notes": [
+        "If a kiosk goes offline or moves outside its site's range, the system alerts the administrators."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Users and Roles",
+     "intro": "The Users & Roles page manages the accounts of the personnel who use the system. Each account is either Administrator or HR.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p29",
+       "items": [
+        [
+         "a",
+         "Audit log / Create account — opens the audit log or adds a new account."
+        ],
+        [
+         "b",
+         "Account filters — filter by role and by active or disabled status, or search by name, username or email."
+        ],
+        [
+         "c",
+         "Accounts list — each user's role, last sign-in, status and Google link."
+        ],
+        [
+         "d",
+         "Administrator note — the system always keeps at least one administrator."
+        ],
+        [
+         "e",
+         "Access matrix — which modules each role can open; some are for the administrator only."
+        ],
+        [
+         "f",
+         "Selected account — how the user signs in, with Edit, Deactivate and Delete."
+        ],
+        [
+         "g",
+         "Can open — the modules this user can access."
+        ],
+        [
+         "h",
+         "History — changes made to the account."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "System Settings: Company",
+     "intro": "System Settings configures the system itself. Its pages are Company, Appearance, Security, Kiosks and Audit Logs. Nothing changes for other users until the changes are saved.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p30",
+       "items": [
+        [
+         "a",
+         "Settings menu — Company, Appearance, Security, Kiosks and Audit logs."
+        ],
+        [
+         "b",
+         "Last saved — when and by whom the settings were last changed."
+        ],
+        [
+         "c",
+         "Identity — company name, the line printed under it, address and TIN."
+        ],
+        [
+         "d",
+         "Company logo — drop or browse a square PNG or JPG."
+        ],
+        [
+         "e",
+         "Live preview — how the details look on the payslip, sidebar and sign-in page."
+        ],
+        [
+         "f",
+         "Payroll Settings link — pay rates, shifts and holidays are set in Payroll Settings."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "System Settings: Appearance",
+     "intro": "The Appearance page sets the default look of the system for everyone. Each user can still switch the theme from the top bar.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p31",
+       "items": [
+        [
+         "a",
+         "Default theme — System, Light or Dark."
+        ],
+        [
+         "b",
+         "Accent color — color used for buttons, links and highlights."
+        ],
+        [
+         "c",
+         "Table density — Comfortable, or Compact for smaller screens."
+        ],
+        [
+         "d",
+         "Intro animation — plays the animation when the sign-in page opens."
+        ],
+        [
+         "e",
+         "How it will look — preview of the chosen options before saving."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "System Settings: Security",
+     "intro": "The Security page sets the sign-in rules for every account.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p32",
+       "items": [
+        [
+         "a",
+         "Session length — inactive users are signed out after this time."
+        ],
+        [
+         "b",
+         "Minimum password length — checked when a password is set or reset."
+        ],
+        [
+         "c",
+         "Failed sign-in limit — number of wrong tries before the account is locked."
+        ],
+        [
+         "d",
+         "Lockout length — how long a locked account waits."
+        ],
+        [
+         "e",
+         "Google sign-in — allows accounts to sign in with Google."
+        ],
+        [
+         "f",
+         "The rules — the rules as users will meet them."
+        ],
+        [
+         "g",
+         "Sign out everyone — ends all sessions except yours; use when an account may be compromised."
+        ]
+       ],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "System Settings: Kiosks",
+     "intro": "The Kiosks page controls how fingerprint scans are recorded at the sites.",
+     "parts": [
+      {
+       "caption": null,
+       "image": "p33",
+       "items": [
+        [
+         "a",
+         "Kiosks menu — the number shows how many kiosks are on."
+        ],
+        [
+         "b",
+         "Device Monitoring — opens the Device Monitoring page."
+        ],
+        [
+         "c",
+         "Kiosk site — assign each kiosk to a site, then Save; the kiosk follows within a few seconds."
+        ],
+        [
+         "d",
+         "Add kiosk — registers a new kiosk by name and device code."
+        ],
+        [
+         "e",
+         "Reject scans out of range — refuses scans outside the site's radius or without GPS; turn off if the kiosk's location is faulty."
+        ],
+        [
+         "f",
+         "Scan mode — Automatic (fills the next slot) or Worker picks Time In / Time Out."
+        ],
+        [
+         "g",
+         "Kiosk opens before shift — earliest time a worker can scan."
+        ],
+        [
+         "h",
+         "Back to Attendance after — idle time before the kiosk returns to the attendance screen."
+        ],
+        [
+         "i",
+         "Kiosks now — each kiosk's state, heartbeat, settings received and geofence."
+        ],
+        [
+         "j",
+         "How a kiosk decides — the three checks: the site set here, only that site's workers, and only inside the site's radius."
+        ]
+       ],
+       "notes": [
+        "The Audit Logs page, also under System Settings, records every change made in the system. The logs can be searched, filtered and exported, but can never be edited or deleted."
+       ]
+      }
+     ]
+    },
+    {
+     "title": "User Guide",
+     "isNew": true,
+     "intro": "This guide, inside the system: System Settings › Help › User Guide. The contents on the left jump to each part; the search box finds a word anywhere in the guide; Print / Save as PDF prints the whole guide.",
+     "parts": [
+      {
+       "caption": null,
+       "image": null,
+       "items": [],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

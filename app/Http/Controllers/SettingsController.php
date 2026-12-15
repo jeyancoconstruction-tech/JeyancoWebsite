@@ -539,6 +539,14 @@ class SettingsController extends Controller
                 ]);
             }
 
+            // The rest period is mandatory and at least one hour (RSC
+            // 2026-11-17), which the kiosk also holds every worker to.
+            if ($break < \App\Http\Controllers\KioskController::REST_MINUTES) {
+                return back()->withInput()->withErrors([
+                    "shifts.{$id}.break_to" => 'The rest period is mandatory and must be at least 1 hour.',
+                ]);
+            }
+
             if ($break > 240) {
                 return back()->withInput()->withErrors([
                     "shifts.{$id}.break_to" => 'A meal period longer than four hours is not a break, it is two shifts.',

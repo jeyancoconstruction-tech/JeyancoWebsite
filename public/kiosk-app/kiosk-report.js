@@ -24,6 +24,7 @@
     // script.js; what reaches the office is always the English line, so the
     // Complaints page reads the same whichever language the worker used.
     const PRESETS = [
+        ['overtime',  'overtime',   'business-time'],   // RSC 2026-11-17: request for overtime
         ['missing',   'attendance', 'calendar-xmark'],
         ['hours',     'attendance', 'clock'],
         ['pay',       'pay',        'peso-sign'],
@@ -42,6 +43,7 @@
     let timer = null, secsLeft = 0, poll = null, busy = false, sentTimer = null;
     let lastSeq = null, primed = false, needLift = false;
     let statusKey = 'rep.unlock';
+    let ot = null;          // the overtime request being made: { data, until, why }
 
     function status(key, ring) {
         statusKey = key;
@@ -81,10 +83,10 @@
         open(d.scan_token);
     }
 
-    async function call(method, body, qs) {
+    async function call(method, body, qs, base) {
         const opts = { method, headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' } };
         if (body) opts.body = JSON.stringify(body);
-        const path = '/complaints' + (qs ? '?' + qs : '');
+        const path = (base || '/complaints') + (qs ? '?' + qs : '');
         let res = await J.flaskFetch(path, opts, 15000).catch(() => null);
         if (!res || J.isMissingRoute(res)) {
             if (body) opts.body = JSON.stringify(Object.assign({}, body, J.siteStamp()));
@@ -143,6 +145,8 @@
     function pick(id) {
         picked = PRESETS.find(p => p[0] === id) || null;
         if (!picked) return;
+        if (id === 'overtime') { pickOvertime(); return; }
+        ot = null;
         message = '';
         keysOpen = picked[0] === 'own';          // "something else" needs words
         $('rep-form').hidden = true;
@@ -150,6 +154,43 @@
         $('rep-pick').innerHTML = `<i class="fas fa-${picked[2]}"></i><div><b>${esc(t('rq.' + picked[0]))}</b><small>${esc(t('cat.' + picked[1]))}</small></div>`;
         renderKeys();
         renderMsg();
+    }
+
+    // ── Overtime: until when, and why — no typing ──────────────────────────
+    async function pickOvertime() {
+        message = ''; keysOpen = false; ot = { data: null, until: null, why: null };
+        $('rep-form').hidden = true;
+        $('rep-confirm').hidden = false;
+        $('rep-pick').innerHTML = `<i class="fas fa-business-time"></i><div><b>${esc(t('rq.overtime'))}</b><small>${esc(t('cat.overtime'))}</small></div>`;
+        $('rep-kbd').hidden = true;
+        $('rep-note').hidden = true;
+        $('rep-count').textContent = '';
+        $('rep-msg').hidden = false;
+        $('rep-msg').classList.remove('focus');
+        $('rep-msg').innerHTML = `<span class="ph">${esc(t('dtr.loading'))}</span>`;
+        $('rep-send').disabled = true;
+        try {
+            const data = await call('GET', null, new URLSearchParams({ scan_token: session.token }).toString(), '/overtime');
+            if (!data.success) { $('rep-msg').innerHTML = `<span class="ph">${esc(data.code === 'stale_scan' ? t('dtr.stale') : (data.message || t('dtr.noweb')))}</span>`; return; }
+            if (ot) { ot.data = data; renderOt(); }
+        } catch (e) {
+            $('rep-msg').innerHTML = `<span class="ph">${esc(t('dtr.noweb'))}</span>`;
+        }
+    }
+
+    function renderOt() {
+        if (!ot || !ot.data) return;
+        const d = ot.data;
+        const chip = (attr, v, label, on) => `<button type="button" class="ot-chip${on ? ' on' : ''}" ${attr}="${esc(v)}">${esc(label)}</button>`;
+        let html = '';
+        if (d.scheduled) html += `<div class="ot-line ok"><i class="fas fa-circle-check"></i> ${esc(t('ot.sched', { w: d.scheduled.window }))}</div>`;
+        if (d.today) html += `<div class="ot-line"><i class="fas fa-circle-info"></i> ${esc(t('ot.today', { w: d.today.window, s: t('ot.st.' + d.today.status) }))}</div>`;
+        if (!d.scheduled) {
+            html += `<div class="ot-q">${esc(t('ot.until', { e: d.shift_end }))}</div><div class="ot-chips">${(d.options || []).map(o => chip('data-ot-until', o.value, o.label + ' · ' + o.hours + 'h', ot.until === o.value)).join('')}</div>`;
+            html += `<div class="ot-q">${esc(t('ot.why'))}</div><div class="ot-chips">${Object.keys(d.reasons || {}).map(k => chip('data-ot-why', k, t('ot.r.' + k), ot.why === k)).join('')}</div>`;
+        }
+        $('rep-msg').innerHTML = html;
+        $('rep-send').disabled = !canSend();
     }
 
     function renderHistory() {
@@ -184,6 +225,10 @@
     }
 
     function canSend() {
+        if (picked && picked[0] === 'overtime') {
+            return !!(session && ot && ot.data && !ot.data.scheduled && ot.until && ot.why && !busy
+                      && !(ot.data.today && ot.data.today.status === 'pending'));
+        }
         if (!session || !picked || busy || session.left === 0) return false;
         return picked[0] !== 'own' || message.trim().length >= 3;
     }
@@ -217,8 +262,34 @@
         renderMsg();
     }
 
+    async function sendOvertime() {
+        busy = true;
+        $('rep-send').disabled = true;
+        $('rep-send').querySelector('span').textContent = t('rep.sending');
+        try {
+            const data = await call('POST', { scan_token: session.token, until: ot.until, reason: ot.why }, null, '/overtime');
+            if (!data.success) {
+                $('rep-count').textContent = t('rep.failed', { msg: data.code === 'stale_scan' ? t('dtr.stale') : (data.message || t('att.retry')) });
+                return;
+            }
+            $('rep-confirm').hidden = true;
+            $('rep-sent').hidden = false;
+            $('rep-sent-t').textContent = t('ot.sent.t');
+            $('rep-sent-d').textContent = t('ot.sent.d', { w: data.window });
+            clearTimeout(sentTimer);
+            sentTimer = setTimeout(() => close(), 8000);
+        } catch (e) {
+            $('rep-count').textContent = t('rep.failed', { msg: t('att.checkconn') });
+        } finally {
+            busy = false;
+            const s = $('rep-send').querySelector('span'); if (s) s.textContent = t('rep.send');
+            if (session && ot && !$('rep-confirm').hidden) renderOt();
+        }
+    }
+
     async function send() {
         if (!canSend()) return;
+        if (picked && picked[0] === 'overtime') { sendOvertime(); return; }
         busy = true;
         $('rep-send').disabled = true;
         $('rep-send').querySelector('span').textContent = t('rep.sending');
@@ -264,7 +335,7 @@
     }
 
     function close() {
-        session = null; picked = null; message = ''; keysOpen = false;
+        session = null; picked = null; message = ''; keysOpen = false; ot = null;
         clearInterval(timer); timer = null; clearTimeout(sentTimer);
         ['rep-who', 'rep-hist-label', 'rep-history', 'rep-actions', 'rep-form', 'rep-confirm', 'rep-sent'].forEach(id => { $(id).hidden = true; });
         $('rep-history').innerHTML = '';
@@ -298,6 +369,13 @@
             const b = e.target.closest('[data-preset]');
             if (b && session) { resetTimer(); pick(b.dataset.preset); }
         });
+        $('rep-msg').addEventListener('click', e => {
+            if (!ot) return;
+            const u = e.target.closest('[data-ot-until]'), w = e.target.closest('[data-ot-why]');
+            if (u) ot.until = u.getAttribute('data-ot-until');
+            if (w) ot.why = w.getAttribute('data-ot-why');
+            if (u || w) { resetTimer(); renderOt(); }
+        });
         $('rep-kbd').addEventListener('click', e => {
             const b = e.target.closest('[data-k]');
             if (b) type(b.dataset.k);
@@ -307,7 +385,8 @@
         if (session) {
             renderHistory();
             if (!$('rep-form').hidden) showPresets();
-            if (!$('rep-confirm').hidden && picked) { const keep = message, open_ = keysOpen; pick(picked[0]); message = keep; keysOpen = open_; renderMsg(); }
+            if (!$('rep-confirm').hidden && picked && picked[0] === 'overtime') renderOt();
+            else if (!$('rep-confirm').hidden && picked) { const keep = message, open_ = keysOpen; pick(picked[0]); message = keep; keysOpen = open_; renderMsg(); }
             drawTimer();
         } else status(statusKey);
     });

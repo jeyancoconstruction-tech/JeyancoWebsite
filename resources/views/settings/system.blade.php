@@ -465,6 +465,9 @@ html[data-bs-theme] .ss .ss-sel input, html[data-bs-theme] .ss .ss-sel select {
                     <button type="button" class="ss-si {{ $section === $key ? 'on' : '' }}" data-s="{{ $key }}" @if($section === $key) aria-current="page" @endif>{!! $svg($path) !!}<span>{{ __($label) }}</span><span class="meta">{!! $meta[$key] ?? '' !!}</span></button>
                 @endforeach
             @endforeach
+            {{-- The manual (RSC 2026-11-17: "add user guide/manual in the system"). --}}
+            <h6>{{ __('HELP') }}</h6>
+            <a class="ss-si" href="{{ route('user-guide') }}" style="text-decoration:none">{!! $svg('<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/><path d="M9 7h7M9 11h5"/>') !!}<span>{{ __('User Guide') }}</span><span class="meta"></span></a>
             <p class="hint">{{ __('Pay rates, shifts and holidays live in') }} <a href="{{ route('settings.index') }}">{{ __('Payroll Settings') }}</a>.</p>
         </nav>
 

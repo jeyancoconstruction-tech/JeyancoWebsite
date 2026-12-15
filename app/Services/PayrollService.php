@@ -710,6 +710,14 @@ class PayrollService
         $regular_hours = $autoOt ? min($paidStandard, $hours) : $hours;
         $ot_hours      = $autoOt ? max(0, $hours - $paidStandard) : 0.0;
 
+        // Overtime given by a schedule or an approved request counts up to the
+        // hours it gives (RSC 2026-11-17: the admin sets the time and the date).
+        $otCap = ($employee && isset($cfg['overtime'])) ? $cfg['overtime']->capOn((int) $employee->id, $this->dateOf($rec->date)) : null;
+        if ($otCap !== null && $ot_hours > $otCap) {
+            $hours    = $regular_hours + $otCap;
+            $ot_hours = $otCap;
+        }
+
         // The multipliers in force on the day being computed, not today's.
         $dateStr = $this->dateOf($rec->date);
         $rates   = $this->ratesOn($dateStr, $cfg);
@@ -761,6 +769,9 @@ class PayrollService
             // With auto-overtime off, the hours after the shift wait for an
             // approved overtime request instead of being paid here.
             $ot_hours = $autoOt ? self::wholeMinutes($split['ot']) : 0.0;
+            if ($otCap !== null && $ot_hours > $otCap) {
+                $ot_hours = $otCap;
+            }
             $hours    = $regular_hours + $ot_hours;
 
             $nightRegularHours = $nightOtHours = 0.0;

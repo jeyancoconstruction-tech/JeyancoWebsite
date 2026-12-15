@@ -1043,3 +1043,11 @@ body.dock-hidden .k-tabs { transform: none; opacity: 1; pointer-events: auto; }
 html[data-theme="light"] .wk { background-color: #000 !important; }
 :has(> .wk) { background: rgba(255, 255, 255, .08) !important; color: inherit; }
 html[data-theme="light"] :has(> .wk) { background: #eef0f3 !important; }
+
+/* Overtime request in the Report tab (RSC 2026-11-17). */
+.ot-q { font-size: 13px; font-weight: 700; margin: 10px 0 6px; }
+.ot-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ot-chip { border: 1px solid rgba(148,163,184,.45); background: transparent; color: inherit; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ot-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+.ot-line { font-size: 12.5px; margin-bottom: 6px; opacity: .9; }
+.ot-line.ok { color: #16a34a; opacity: 1; }

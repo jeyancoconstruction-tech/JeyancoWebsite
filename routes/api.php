@@ -62,6 +62,9 @@ Route::middleware(KioskDevice::class)->group(function () {
     Route::get ('/kiosk/my-dtr',     [KioskPortalController::class, 'dtr']);
     Route::get ('/kiosk/complaints', [KioskPortalController::class, 'complaints']);
     Route::post('/kiosk/complaints', [KioskPortalController::class, 'storeComplaint'])->middleware('throttle:20,1');
+    // Overtime asked for at the kiosk (RSC 2026-11-17).
+    Route::get ('/kiosk/overtime',   [KioskPortalController::class, 'overtime']);
+    Route::post('/kiosk/overtime',   [KioskPortalController::class, 'storeOvertime'])->middleware('throttle:20,1');
 
     // Older payroll screens, addressed by fingerprint slot.
     Route::post('/kiosk/ask',                      [KioskAiController::class, 'ask']);

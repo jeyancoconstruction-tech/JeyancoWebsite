@@ -33,6 +33,19 @@ return [
         ]],
     ],
 
+    'overtime' => [
+        'en' => ['title' => 'Overtime', 'lines' => [
+            'Schedules set who may work overtime, on which days and at what time; Requests are the overtime the workers asked for at the kiosk, approved or rejected here.',
+            'On a scheduled or approved day the hours past the shift are paid as overtime, up to the hours given. Without one, they are not paid as overtime.',
+            'Every schedule and decision is recorded in the Audit Log. The full steps are in System Settings › Help › User Guide.',
+        ]],
+        'tl' => ['title' => 'Overtime', 'lines' => [
+            'Sa Schedules itinatakda kung sino ang puwedeng mag-overtime, anong araw at anong oras; sa Requests naman ang overtime na hiniling ng worker sa kiosk, na ina-approve o nire-reject dito.',
+            'Sa araw na may schedule o approved na request, binabayaran bilang overtime ang oras lampas sa shift, hanggang sa oras na ibinigay. Kung wala, hindi ito bayad bilang overtime.',
+            'Nakatala sa Audit Log ang bawat schedule at desisyon. Nasa System Settings › Help › User Guide ang buong hakbang.',
+        ]],
+    ],
+
     'attendance' => [
         'en' => ['title' => 'Attendance', 'lines' => [
             "Today's Attendance opens on who is working now; All lists the whole crew, including anyone not in yet or absent. History looks back over the days before.",

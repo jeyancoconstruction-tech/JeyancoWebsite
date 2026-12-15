@@ -26,6 +26,9 @@ class KioskController extends Controller
      */
     private const DOUBLE_READ_SECONDS = 60;
 
+    /** The mandatory rest between the two sessions of a day, in minutes. */
+    public const REST_MINUTES = 60;
+
     /**
      * GPS attendance validation (anti-fraud). Returns null when the clock action
      * is allowed, or a ready-to-return rejection payload when it must be blocked.
@@ -1017,6 +1020,35 @@ class KioskController extends Controller
                 'message'       => 'The ' . $label . ' is done: timed out at ' . WorkSchedule::label($out)
                                  . '. Each session takes one time in and one time out. If this is a mistake, ask the office.',
             ];
+        }
+
+        // The mandatory rest (RSC 2026-11-17: "the workers must have mandatory
+        // rest period (1 hour)"). Back for the second session before a full
+        // hour has passed since the first one was timed out: nothing is
+        // recorded, and the kiosk says when the worker may time in again.
+        if ($session === 'PM') {
+            $am = Attendance::where('employee_id', $employee->id)
+                ->whereDate('date', $shiftDay)
+                ->where('session', 'AM')
+                ->whereNotNull('time_out')
+                ->orderByDesc('time_out')
+                ->first();
+            if ($am) {
+                $restFrom = WorkSchedule::moment($am->time_out, (string) $am->date);
+                $restEnds = $restFrom->copy()->addMinutes(self::REST_MINUTES);
+                if ($now->lessThan($restEnds)) {
+                    return [
+                        'success'   => false,
+                        'code'      => 'rest_period',
+                        'employee'  => $who,
+                        'since'     => WorkSchedule::label($restFrom),
+                        'until'     => WorkSchedule::label($restEnds),
+                        'left'      => (int) ceil($now->diffInSeconds($restEnds, true) / 60),
+                        'message'   => 'Rest period: 1 hour. You timed out at ' . WorkSchedule::label($restFrom)
+                                     . '. You can time in again at ' . WorkSchedule::label($restEnds) . '.',
+                    ];
+                }
+            }
         }
 
         if ($open) {

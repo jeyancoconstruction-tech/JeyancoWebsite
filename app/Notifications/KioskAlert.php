@@ -35,6 +35,12 @@ class KioskAlert extends Notification
             'color' => '#d97706',
             'link'  => '/complaints',
         ],
+        // A worker asked for overtime at the kiosk.
+        'kiosk_overtime' => [
+            'icon'  => 'fa-business-time',
+            'color' => '#2563eb',
+            'link'  => '/overtime?tab=requests',
+        ],
         'kiosk_geofence_ok' => [
             'icon'  => 'fa-location-dot',
             'color' => '#16a34a',
