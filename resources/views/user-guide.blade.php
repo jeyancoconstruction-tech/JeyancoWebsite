@@ -23,7 +23,7 @@
 .ug-tag.new { background: var(--success-soft); color: var(--success); }
 .ug-tag.upd { background: var(--warning-soft); color: var(--warning); }
 .ug-doc { padding: 22px 28px; color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
-.ug-doc > p.lead { margin: 0 0 8px; }
+.ug-doc > p.ug-intro { margin: 0 0 8px; font-size: 14px; }
 .ug-grp { margin: 26px 0 0; padding-top: 14px; border-top: 2px solid var(--border-md); font-size: 12px; letter-spacing: .14em; font-weight: 800; color: var(--text-muted); }
 .ug-sec { padding: 14px 0 8px; scroll-margin-top: 80px; }
 .ug-sec[hidden] { display: none; }
@@ -82,7 +82,7 @@ mark.ug-hit { background: #fde68a; color: inherit; padding: 0 1px; border-radius
     </nav>
 
     <article class="ug-card ug-doc" id="ugDoc">
-        <p class="lead">{{ $guide['intro'] }}</p>
+        <p class="ug-intro">{{ $guide['intro'] }}</p>
         @foreach($guide['groups'] as $g)
             <div class="ug-grp">{{ $g['title'] }}</div>
             @foreach($g['sections'] as $s)

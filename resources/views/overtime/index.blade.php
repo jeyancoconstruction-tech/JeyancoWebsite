@@ -33,7 +33,7 @@
 .ot-who label[hidden] { display: none; }
 .ot-who small { color: var(--text-muted); }
 .ot-hint { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
-.ot-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border-md); background: var(--surface); color: var(--text-primary); font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
+.ot-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border-md); background: var(--surface); color: var(--text-primary); font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
 .ot-btn.pri { background: var(--brand); border-color: var(--brand); color: #fff; }
 .ot-btn.ok { background: var(--success); border-color: var(--success); color: #fff; }
 .ot-btn.no { color: var(--danger); }
