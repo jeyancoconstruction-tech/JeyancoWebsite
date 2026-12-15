@@ -110,7 +110,9 @@ html.fills-screen [data-fill-screen] { margin-bottom: 0 !important; }
             const foot = card.getBoundingClientRect().bottom - rect.bottom;
             // Under the card, the same gap the page leaves above it, so the
             // bottom reads as part of the page's own spacing.
-            const prev = card.previousElementSibling;
+            // A folded-away section (display: none) has no box to measure from.
+            let prev = card.previousElementSibling;
+            while (prev && !prev.getClientRects().length) prev = prev.previousElementSibling;
             const gap  = prev ? Math.max(0, card.getBoundingClientRect().top - prev.getBoundingClientRect().bottom) : 13;
             const room = Math.floor(window.innerHeight - top - foot - gap);
 

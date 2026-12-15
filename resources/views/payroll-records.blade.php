@@ -119,6 +119,23 @@ html[data-bs-theme] .prx .prx-sel select option { background: var(--surface); co
 .prx-tile.zero b { color: var(--text-muted); }
 @media (max-width: 1200px) { .prx-sum { grid-template-columns: minmax(0, 1fr); } }
 
+/* The summary folds away under the period bar so the sheet gets the room;
+   the button keeps the net total in view while it is shut. */
+.prx-top { display: none; flex-direction: column; gap: 10px; }
+.prx-top.open { display: flex; animation: prxDrop .18s ease-out; }
+@keyframes prxDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.prx-fold {
+    display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px 0 12px; border-radius: 9px;
+    border: 1px solid var(--border-md); background: var(--surface); color: var(--text-secondary);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.prx-fold:hover { border-color: var(--brand); color: var(--text-primary); }
+.prx-fold .n { color: var(--brand); font-weight: 800; font-variant-numeric: tabular-nums; }
+.prx-fold svg { width: 15px; height: 15px; transition: transform .18s; }
+.prx-fold[aria-expanded="true"] { border-color: var(--brand); background: var(--brand-subtle); color: var(--brand); }
+.prx-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media print { .prx-fold { display: none !important; } }
+
 /* ── Breakdown ────────────────────────────────────────────────────────── */
 .prx-list { overflow: hidden; }
 .prx-thead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 14px; border-bottom: 1px solid var(--border); }
@@ -671,7 +688,21 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
             <input type="text" name="employee" value="{{ $search }}" placeholder="{{ __('Employee name or ID') }}"
                    autocomplete="off" aria-label="{{ __('Employee name or ID') }}" enterkeyhint="search">
         </label>
+
+        {{-- Folds the summary away so the sheet gets the whole screen. --}}
+        <button type="button" class="prx-fold" id="prFold" aria-controls="prTop" aria-expanded="false">
+            <span class="t">{{ __('Summary') }}</span>
+            <b class="n">{{ $peso($summary['net']) }}</b>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
     </form>
+
+    {{-- The summary and the notes under it, folded away unless opened. --}}
+    <div class="prx-top" id="prTop">
+    <script>
+        // Set before the page paints, so it never flashes open then shut.
+        try { if (localStorage.getItem('prx.summary') === 'open') document.getElementById('prTop').classList.add('open'); } catch (e) {}
+    </script>
 
     {{-- ── Summary ─────────────────────────────────────────────────────────
          Every figure here is computed from attendance, leave, advances and
@@ -743,6 +774,8 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
             <a href="{{ route('attendance', ['tab' => 'history', 'view' => 'missed']) }}">{{ __('Open Needs review') }} →</a>
         </div>
     @endif
+
+    </div>
 
     {{-- ── The breakdown ───────────────────────────────────────────────────
          A week is one row per worker; a day is one row per shift. The money
@@ -897,6 +930,32 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 </div>{{-- /prx --}}
 
 @include('modules._fill_screen')
+@push('scripts')
+<script>
+// ── Summary fold ────────────────────────────────────────────────────────
+// The button in the period bar opens and shuts the summary; the choice is
+// kept for the next visit, and the sheet is refitted to the room it leaves.
+(function () {
+    const top = document.getElementById('prTop');
+    const btn = document.getElementById('prFold');
+    if (!top || !btn) return;
+    const sync = () => btn.setAttribute('aria-expanded', top.classList.contains('open') ? 'true' : 'false');
+    sync();
+    btn.addEventListener('click', () => {
+        top.classList.toggle('open');
+        try { localStorage.setItem('prx.summary', top.classList.contains('open') ? 'open' : 'shut'); } catch (e) {}
+        sync();
+        document.dispatchEvent(new Event('fill-screen:refit'));
+    });
+    // A live refresh rewrites the summary; the button's net follows it.
+    document.addEventListener('live:updated', () => {
+        const v = document.querySelector('#prSummary .prx-hero .v');
+        const n = btn.querySelector('.n');
+        if (v && n) n.textContent = v.textContent.trim();
+    });
+})();
+</script>
+@endpush
 @include('partials.select-search')
 @endsection
 
