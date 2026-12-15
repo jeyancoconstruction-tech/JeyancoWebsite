@@ -2,7 +2,6 @@
      period (late, leave, days in review) and their payslip. $s is the slip
      payroll-records.blade.php built for them. --}}
 <div class="psh-who">
-    <span class="psh-av" style="background:{{ $s['color'] }}">{{ $s['initial'] }}</span>
     <div class="nm">
         <b>{{ $s['name'] }}</b><small>{{ $s['code'] }}</small>
         @if($s['late'] > 0 || $s['leaveDays'] > 0 || $s['review'] > 0)

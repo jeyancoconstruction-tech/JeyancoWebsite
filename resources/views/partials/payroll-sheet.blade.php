@@ -52,32 +52,78 @@
             'rest'     => ['v' => $s['rest'], 'f' => '=ROUND(rest-day hours × ' . $E . ' × ' . $restPct . '%, 2)'],
             'holiday'  => ['v' => $s['holiday'], 'f' => '=ROUND(holiday hours × ' . $E . ' × holiday rate, 2)'],
             'leave'    => ['v' => $s['leave'], 'f' => '=ROUND(leave days × daily rate, 2)'],
-            'gross'    => ['v' => $s['gross'], 'f' => '=SUM(' . $firstEarn . $r . ':' . $lastEarn . $r . ')', 'strong' => true],
+            'gross'    => ['v' => $s['gross'], 'f' => '=SUM(' . $firstEarn . $r . ':' . $lastEarn . $r . ')', 'xf' => 'SUM(' . $firstEarn . $r . ':' . $lastEarn . $r . ')', 'strong' => true],
             'ded'      => ['v' => -$s['ded'], 'f' => $dedF, 'neg' => true],
             'bonus'    => ['v' => $s['bonus'], 'f' => $s['bonus'] ? __('Bonus grants this week') : __('No bonus this week'), 'edit' => true],
-            'net'      => ['v' => $s['net'], 'f' => '=' . $L['gross'] . $r . '+' . $L['ded'] . $r . '+' . $L['bonus'] . $r, 'strong' => true, 'net' => true],
+            'net'      => ['v' => $s['net'], 'f' => '=' . $L['gross'] . $r . '+' . $L['ded'] . $r . '+' . $L['bonus'] . $r, 'xf' => $L['gross'] . $r . '+' . $L['ded'] . $r . '+' . $L['bonus'] . $r, 'strong' => true, 'net' => true],
         ]];
     }
     $totals = ['days' => $summary['workdays'], 'regular' => $sumOf('regular'), 'overtime' => $summary['overtime'], 'night' => $sumOf('night'),
                'rest' => $summary['restDayPay'] ?? 0, 'holiday' => $summary['holidayPay'], 'leave' => $sumOf('leave'),
                'gross' => $summary['gross'], 'ded' => -$summary['totalDeductions'], 'bonus' => $summary['bonus'], 'net' => $summary['net']];
+
+    // ── The Daily Hours (DTR) sheet: hours of each day, from attendance ──
+    // Laid out like the DTR the office keeps in Excel: the worker, the daily
+    // rate, the hours of each day, the total hours and the gross pay.
+    $dtrDays = $weekDates;
+    $dtrCols = array_merge(['A' => __('Employee'), 'B' => __('Position'), 'C' => __('Daily rate')],
+        collect($dtrDays)->mapWithKeys(fn ($d, $k) => [chr(68 + $k) => $d->format('D') . ' ' . $d->format('j')])->all());
+    $dtrTotC = chr(68 + count($dtrDays));
+    $dtrPayC = chr(69 + count($dtrDays));
+    $dtrRows = [];
+    $dtrDaySum = array_fill(0, count($dtrDays), 0.0);
+    foreach ($sheetRows as $row) {
+        $sl = $row['slip'];
+        $cells = [];
+        foreach ($dtrDays as $k => $d) {
+            $g = $grid[$sl['id']][$d->toDateString()] ?? null;
+            $h = $g ? round(($g['min'] + $g['ot']) / 60, 2) : 0;
+            $cells[] = ['h' => $h, 'leave' => $g['leave'] ?? null];
+            $dtrDaySum[$k] += $h;
+        }
+        $dtrRows[] = ['r' => $row['r'], 'id' => $sl['id'], 'slip' => $sl, 'days' => $cells, 'total' => round($sl['minutes'] / 60, 2)];
+    }
+    $dtrHours = fn ($h) => rtrim(rtrim(number_format($h, 2), '0'), '.');
 @endphp
 
 <div class="psh" id="prSheet" data-can-bonus="{{ $canBonus ? 1 : 0 }}"
      data-bonus-url="{{ route('employees.bonus.store', ['employee' => '__ID__']) }}" data-bonus-why="{{ $bonusWhy }}">
+    {{-- The ribbon: what Excel would offer here. Every figure stays the one
+         payroll computed; these only sort, filter, find, show and copy it. --}}
+    <div class="psh-rb" role="toolbar" aria-label="{{ __('Sheet tools') }}">
+        <div class="psh-rg"><div class="psh-rbs">
+            <button type="button" data-psh-act="sort-asc" title="{{ __('Sort the picked column, smallest to largest') }}"><b>A↓Z</b><i>{{ __('Sort A→Z') }}</i></button>
+            <button type="button" data-psh-act="sort-desc" title="{{ __('Sort the picked column, largest to smallest') }}"><b>Z↓A</b><i>{{ __('Sort Z→A') }}</i></button>
+            <button type="button" data-psh-act="filter-clear" title="{{ __('Show every row again') }}"><b>▽</b><i>{{ __('Clear filter') }}</i></button>
+        </div><small>{{ __('Sort & Filter') }}</small></div>
+        <div class="psh-rg"><div class="psh-rbs">
+            <label class="psh-find"><span>⌕</span><input type="search" id="pshFind" placeholder="{{ __('Find (Ctrl+F)') }}" autocomplete="off"></label>
+        </div><small>{{ __('Find') }}</small></div>
+        <div class="psh-rg"><div class="psh-rbs">
+            <button type="button" data-psh-act="formulas" title="Ctrl+`"><b>ƒx</b><i>{{ __('Show formulas') }}</i></button>
+            <button type="button" data-psh-act="grid" class="on"><b>▦</b><i>{{ __('Gridlines') }}</i></button>
+        </div><small>{{ __('View') }}</small></div>
+        <div class="psh-rg"><div class="psh-rbs">
+            <button type="button" data-psh-act="xlsx" class="xl"><b>X</b><i>{{ __('Export .xlsx') }}</i></button>
+            <button type="button" data-psh-act="copy" title="Ctrl+C"><b>⧉</b><i>{{ __('Copy') }}</i></button>
+            <button type="button" data-psh-act="print"><b>⎙</b><i>{{ __('Print') }}</i></button>
+        </div><small>{{ __('Share') }}</small></div>
+        <span class="psh-auto">● {{ __('Auto-calculated from attendance') }}</span>
+    </div>
     <div class="psh-fbar">
         <span class="psh-name" id="pshName">{{ $L['net'] }}2</span>
         <span class="psh-fx">fx</span>
         <span class="psh-f" id="pshF">{{ __('Pick a cell to see how it is computed') }}</span>
         <span class="psh-val" id="pshV"></span>
     </div>
+    <div class="psh-pane" data-pane="pay">
     <div class="psh-wrap" data-fill-scroll>
-        <table class="psh-grid">
+        <table class="psh-grid" data-title="{{ __('Payroll') }}">
             <thead>
                 <tr><th class="psh-corner"></th>@foreach($shCols as $c)<th class="psh-col" data-c="{{ $L[$c['k']] }}">{{ $L[$c['k']] }}</th>@endforeach</tr>
             </thead>
             <tbody>
-                <tr class="psh-head"><th class="psh-rn">1</th>@foreach($shCols as $c)<td>{{ $c['h'] }}</td>@endforeach</tr>
+                <tr class="psh-head"><th class="psh-rn">1</th>@foreach($shCols as $c)<td data-col="{{ $L[$c['k']] }}">{{ $c['h'] }}<button type="button" class="psh-fa" data-col="{{ $L[$c['k']] }}" aria-label="{{ __('Sort and filter') }} {{ $c['h'] }}">▾</button></td>@endforeach</tr>
                 @forelse($sheetRows as $row)
                     <tr data-emp="{{ $row['id'] }}" data-slip="{{ json_encode($row['slip']) }}">
                         <th class="psh-rn">{{ $row['r'] }}</th>
@@ -95,7 +141,7 @@
                                     . ($isMoney && ! $v ? ' zero' : ''));
                             @endphp
                             <td class="{{ $cls }}" tabindex="-1" data-c="{{ $L[$c['k']] }}" data-r="{{ $row['r'] }}"
-                                data-f="{{ $cell['f'] }}" @if(isset($cell['v'])) data-v="{{ $v }}" @endif>@if($c['k'] === 'name')@include('partials.payroll-sheet-who', ['s' => $row['slip']])@elseif($c['k'] === 'shift' && $row['slip']['shift'])<span class="prx-shift {{ $shiftClass($row['slip']['shift']) }}">{{ $row['slip']['shift'] }}</span>@elseif($c['k'] === 'rate')@if($row['slip']['rate'] !== null){{ $peso($row['slip']['rate']) }}@else — @endif<small class="d">{{ $peso($row['slip']['dailyRate']) }}/{{ __('day') }}</small>@elseif($isMoney){{ $v ? ($v < 0 ? '−' : '') . $peso(abs($v)) : '0.00' }}@else{{ $cell['t'] }}@if(! empty($cell['sub']))<small>{{ $cell['sub'] }}</small>@endif @endif</td>
+                                data-f="{{ $cell['f'] }}" @if(isset($cell['v'])) data-v="{{ $v }}" @endif @if(! empty($cell['xf'])) data-xf="{{ $cell['xf'] }}" @endif>@if($c['k'] === 'name')@include('partials.payroll-sheet-who', ['s' => $row['slip']])@elseif($c['k'] === 'shift' && $row['slip']['shift'])<span class="prx-shift {{ $shiftClass($row['slip']['shift']) }}">{{ $row['slip']['shift'] }}</span>@elseif($c['k'] === 'rate')@if($row['slip']['rate'] !== null){{ $peso($row['slip']['rate']) }}@else — @endif<small class="d">{{ $peso($row['slip']['dailyRate']) }}/{{ __('day') }}</small>@elseif($isMoney){{ $v ? ($v < 0 ? '−' : '') . $peso(abs($v)) : '0.00' }}@else{{ $cell['t'] }}@if(! empty($cell['sub']))<small>{{ $cell['sub'] }}</small>@endif @endif</td>
                         @endforeach
                     </tr>
                 @empty
@@ -110,7 +156,7 @@
                                 <td class="t strong" data-c="A" data-r="{{ $lastRow + 1 }}" data-f="{{ __('Total') }} · {{ count($sheetRows) }}">{{ __('Total') }} · {{ count($sheetRows) }}</td>
                             @elseif(array_key_exists($tk, $totals))
                                 <td class="n strong{{ $tk === 'ded' && $totals[$tk] ? ' neg' : '' }}" tabindex="-1" data-c="{{ $L[$tk] }}" data-r="{{ $lastRow + 1 }}"
-                                    data-f="=SUM({{ $L[$tk] }}2:{{ $L[$tk] }}{{ $lastRow }})" data-v="{{ (float) $totals[$tk] }}">@if($tk === 'days'){{ $totals[$tk] }}@else{{ $totals[$tk] < 0 ? '−' : '' }}{{ $peso(abs((float) $totals[$tk])) }}@endif</td>
+                                    data-f="=SUM({{ $L[$tk] }}2:{{ $L[$tk] }}{{ $lastRow }})" data-xf="SUM({{ $L[$tk] }}2:{{ $L[$tk] }}{{ $lastRow }})" data-v="{{ (float) $totals[$tk] }}">@if($tk === 'days'){{ $totals[$tk] }}@else{{ $totals[$tk] < 0 ? '−' : '' }}{{ $peso(abs((float) $totals[$tk])) }}@endif</td>
                             @else
                                 <td></td>
                             @endif
@@ -119,6 +165,58 @@
                 @endif
             </tbody>
         </table>
+    </div>
+    </div>
+
+    {{-- ── Sheet 2 · Daily Hours (DTR) ─────────────────────────────── --}}
+    <div class="psh-pane" data-pane="dtr" hidden>
+    <div class="psh-wrap">
+        <table class="psh-grid psh-dtr" data-title="{{ __('Daily Hours (DTR)') }}">
+            <thead>
+                <tr><th class="psh-corner"></th>@foreach(array_keys($dtrCols) as $cl)<th class="psh-col" data-c="{{ $cl }}">{{ $cl }}</th>@endforeach<th class="psh-col" data-c="{{ $dtrTotC }}">{{ $dtrTotC }}</th><th class="psh-col" data-c="{{ $dtrPayC }}">{{ $dtrPayC }}</th></tr>
+            </thead>
+            <tbody>
+                <tr class="psh-head"><th class="psh-rn">1</th>@foreach($dtrCols as $cl => $h)<td data-col="{{ $cl }}">{{ $h }}<button type="button" class="psh-fa" data-col="{{ $cl }}" aria-label="{{ __('Sort and filter') }} {{ $h }}">▾</button></td>@endforeach<td data-col="{{ $dtrTotC }}">{{ __('Total hrs') }}<button type="button" class="psh-fa" data-col="{{ $dtrTotC }}">▾</button></td><td data-col="{{ $dtrPayC }}">{{ __('Gross') }}<button type="button" class="psh-fa" data-col="{{ $dtrPayC }}">▾</button></td></tr>
+                @forelse($dtrRows as $dr)
+                    <tr data-emp="{{ $dr['id'] }}" data-slip="{{ json_encode($dr['slip']) }}">
+                        <th class="psh-rn">{{ $dr['r'] }}</th>
+                        <td class="t lock" tabindex="-1" data-c="A" data-r="{{ $dr['r'] }}" data-f="{{ __('From the employee record') }}">@include('partials.payroll-sheet-who', ['s' => $dr['slip']])</td>
+                        <td class="t lock" tabindex="-1" data-c="B" data-r="{{ $dr['r'] }}" data-f="{{ __('From the employee record') }}">{{ $dr['slip']['position'] ?: '—' }}</td>
+                        <td class="n lock" tabindex="-1" data-c="C" data-r="{{ $dr['r'] }}" data-f="{{ __('From the labor type') }}" data-v="{{ $dr['slip']['dailyRate'] }}">{{ $peso($dr['slip']['dailyRate']) }}</td>
+                        @foreach($dr['days'] as $k => $d)
+                            <td class="n hrs {{ $d['h'] ? 'on' : 'zero' }}" tabindex="-1" data-c="{{ chr(68 + $k) }}" data-r="{{ $dr['r'] }}"
+                                data-f="{{ $dtrDays[$k]->format('D, M j') }} · {{ $d['leave'] ? $d['leave'] : ($d['h'] ? __('hours worked, from attendance') : __('no attendance')) }}" data-v="{{ $d['h'] }}">{{ $d['leave'] ? __('Leave') : ($d['h'] ? $dtrHours($d['h']) : '') }}</td>
+                        @endforeach
+                        <td class="n strong" tabindex="-1" data-c="{{ $dtrTotC }}" data-r="{{ $dr['r'] }}" data-f="=SUM(D{{ $dr['r'] }}:{{ chr(67 + count($dtrDays)) }}{{ $dr['r'] }})" data-xf="SUM(D{{ $dr['r'] }}:{{ chr(67 + count($dtrDays)) }}{{ $dr['r'] }})" data-v="{{ $dr['total'] }}">{{ $dtrHours($dr['total']) }}</td>
+                        <td class="n strong netc" tabindex="-1" data-c="{{ $dtrPayC }}" data-r="{{ $dr['r'] }}" data-f="{{ __('Gross pay, as on the Payroll sheet') }}" data-v="{{ $dr['slip']['gross'] }}">{{ $peso($dr['slip']['gross']) }}</td>
+                    </tr>
+                @empty
+                    <tr><th class="psh-rn">2</th><td class="t" colspan="{{ count($dtrCols) + 2 }}">{{ __('No attendance for this period.') }}</td></tr>
+                @endforelse
+                @if(count($dtrRows))
+                    <tr class="psh-tot">
+                        <th class="psh-rn">{{ $lastRow + 1 }}</th>
+                        <td class="t strong" data-c="A" data-r="{{ $lastRow + 1 }}" data-f="{{ __('Total') }}">{{ __('Total') }} · {{ count($dtrRows) }}</td><td></td><td></td>
+                        @foreach($dtrDaySum as $k => $h)
+                            <td class="n strong" tabindex="-1" data-c="{{ chr(68 + $k) }}" data-r="{{ $lastRow + 1 }}" data-f="=SUM({{ chr(68 + $k) }}2:{{ chr(68 + $k) }}{{ $lastRow }})" data-xf="SUM({{ chr(68 + $k) }}2:{{ chr(68 + $k) }}{{ $lastRow }})" data-v="{{ $h }}">{{ $h ? $dtrHours($h) : '' }}</td>
+                        @endforeach
+                        <td class="n strong" tabindex="-1" data-c="{{ $dtrTotC }}" data-r="{{ $lastRow + 1 }}" data-f="=SUM({{ $dtrTotC }}2:{{ $dtrTotC }}{{ $lastRow }})" data-xf="SUM({{ $dtrTotC }}2:{{ $dtrTotC }}{{ $lastRow }})" data-v="{{ round($summary['minutes'] / 60, 2) }}">{{ $dtrHours(round($summary['minutes'] / 60, 2)) }}</td>
+                        <td class="n strong netc" tabindex="-1" data-c="{{ $dtrPayC }}" data-r="{{ $lastRow + 1 }}" data-f="=SUM({{ $dtrPayC }}2:{{ $dtrPayC }}{{ $lastRow }})" data-xf="SUM({{ $dtrPayC }}2:{{ $dtrPayC }}{{ $lastRow }})" data-v="{{ $summary['gross'] }}">{{ $peso($summary['gross']) }}</td>
+                    </tr>
+                @endif
+            </tbody>
+        </table>
+    </div>
+    </div>
+
+    {{-- Sheet tabs, as at the bottom of an Excel workbook. --}}
+    <div class="psh-tabs" role="tablist">
+        <button type="button" class="on" data-psh-tab="pay" role="tab">{{ __('Payroll') }}</button>
+        @unless($period['mode'] === 'daily')
+            <button type="button" data-psh-tab="dtr" role="tab">{{ __('Daily Hours (DTR)') }}</button>
+        @endunless
+        <span class="sp"></span>
+        <span class="psh-tabnote" id="pshFiltNote" hidden></span>
     </div>
     <div class="psh-status">
         <span class="psh-leg"><i class="lk"></i>{{ __('From attendance') }}</span>

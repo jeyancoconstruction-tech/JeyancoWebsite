@@ -315,7 +315,46 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
    The same week as a spreadsheet, in the site's colours. */
 /* Column A: the worker, their notes (late, leave, in review) and the payslip. */
 .psh-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.psh-av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 10.5px; font-weight: 800; color: #fff; }
+/* The ribbon, the sheet tabs, the filters (2026-12-15: "like Excel"). */
+.psh { --xl: #107c41; --xl-soft: color-mix(in srgb, #107c41 12%, var(--surface)); }
+.psh-rb { display: flex; align-items: stretch; gap: 0; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.psh-rg { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0 10px; border-right: 1px solid var(--border); }
+.psh-rg small { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.psh-rbs { display: flex; gap: 3px; align-items: center; }
+.psh-rbs button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 52px; padding: 3px 6px; border: 0; border-radius: 6px; background: none; color: var(--text-primary); cursor: pointer; }
+.psh-rbs button b { font-size: 14px; line-height: 1.2; }
+.psh-rbs button i { font-style: normal; font-size: 10.5px; color: var(--text-secondary); white-space: nowrap; }
+.psh-rbs button:hover { background: var(--bg-subtle); }
+.psh-rbs button.on { background: var(--xl-soft); color: var(--xl); }
+.psh-rbs button.xl { background: var(--xl); color: #fff; } .psh-rbs button.xl i { color: #e6f4ea; }
+.psh-find { display: flex; align-items: center; gap: 6px; height: 32px; border: 1px solid var(--border-md); border-radius: 8px; padding: 0 8px; margin: 0; }
+.psh-find input { border: 0; outline: none; background: transparent; color: var(--text-primary); width: 150px; font: inherit; font-size: 12.5px; }
+.psh-auto { margin-left: auto; align-self: center; font-size: 11.5px; color: var(--xl); font-weight: 600; padding: 0 8px; }
+.psh-head td { position: sticky; padding-right: 22px !important; }
+.psh-fa { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; padding: 0; border: 1px solid var(--border-md); border-radius: 3px; background: var(--surface); color: var(--text-secondary); font-size: 9px; line-height: 1; cursor: pointer; }
+.psh-fa.on { background: var(--xl); border-color: var(--xl); color: #fff; }
+.psh-tabs { display: flex; align-items: stretch; height: 30px; border-top: 1px solid var(--border); background: var(--bg-subtle); font-size: 12.5px; }
+.psh-tabs button { border: 0; border-right: 1px solid var(--border); background: none; padding: 0 16px; color: var(--text-secondary); cursor: pointer; font: inherit; }
+.psh-tabs button.on { background: var(--surface); color: var(--xl); font-weight: 800; box-shadow: inset 0 2px 0 var(--xl); }
+.psh-tabs .sp { flex: 1; }
+.psh-tabnote { align-self: center; padding: 0 12px; font-size: 11.5px; color: var(--xl); font-weight: 600; }
+.psh-pane[hidden] { display: none !important; }
+.psh-dtr td.hrs.on { background: color-mix(in srgb, #107c41 8%, var(--surface)); font-weight: 700; text-align: center; }
+.psh-dtr td.hrs { text-align: center; }
+.psh-grid td.hit { background: #fde68a !important; }
+.psh-grid tr.psh-off { display: none; }
+.psh.nogrid .psh-grid th, .psh.nogrid .psh-grid td { border-color: transparent; }
+.psh-grid td code.psh-fml { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #1d4ed8; }
+.psh-dd { position: fixed; z-index: 1085; width: 240px; padding: 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-md); box-shadow: var(--shadow-lg, 0 12px 32px rgba(0,0,0,.18)); font-size: 12.5px; }
+.psh-dd[hidden] { display: none; }
+.psh-dd b { display: block; padding: 4px 6px; }
+.psh-dd button.it { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px; border-radius: 6px; color: var(--text-primary); cursor: pointer; font: inherit; }
+.psh-dd button.it:hover { background: var(--bg-subtle); }
+.psh-dd hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
+.psh-dd .vals { max-height: 200px; overflow: auto; }
+.psh-dd label { display: flex; gap: 8px; align-items: center; padding: 4px 6px; margin: 0; cursor: pointer; }
+.psh-dd .ft { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+@media print { .sidebar, .topbar, .prx-period, .prx-sum, .prx-held, .psh-rb, .psh-tabs, .psh-status, .page-head-actions { display: none !important; } .psh-wrap { overflow: visible !important; max-height: none !important; } }
 .psh-who .nm { min-width: 0; }
 .psh-who .nm b { font-weight: 600; }
 .psh-who .nm small { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
@@ -331,17 +370,17 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 .psh[hidden] { display: none; }
 .psh-fbar { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--bg-subtle); font-size: 12.5px; min-height: 34px; }
 .psh-name { width: 64px; flex: none; display: grid; place-items: center; font-weight: 800; color: var(--text-primary); border-right: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-.psh-fx { width: 34px; flex: none; display: grid; place-items: center; font-style: italic; font-weight: 800; color: var(--brand); border-right: 1px solid var(--border); font-family: Georgia, serif; }
+.psh-fx { width: 34px; flex: none; display: grid; place-items: center; font-style: italic; font-weight: 800; color: var(--xl); border-right: 1px solid var(--border); font-family: Georgia, serif; }
 .psh-f { flex: 1; min-width: 0; padding: 0 12px; display: flex; align-items: center; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .psh-val { flex: none; padding: 0 12px; display: flex; align-items: center; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
 .psh-wrap { overflow: auto; flex: 1; min-height: 0; }
 .psh-grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1060px; font-size: 12.5px; }
 .psh-grid th, .psh-grid td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5px 9px; white-space: nowrap; height: 32px; }
 .psh-grid thead th { position: sticky; top: 0; z-index: 3; background: var(--bg-subtle); color: var(--text-muted); font-size: 11px; font-weight: 600; text-align: center; height: 24px; padding: 2px 6px; }
-.psh-grid thead th.on { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand); box-shadow: inset 0 -2px 0 var(--brand); }
+.psh-grid thead th.on { background: var(--xl-soft); color: var(--xl); box-shadow: inset 0 -2px 0 var(--xl); }
 .psh-corner { width: 40px; left: 0; z-index: 4 !important; }
 .psh-rn { position: sticky; left: 0; z-index: 2; width: 40px; min-width: 40px; background: var(--bg-subtle); color: var(--text-muted); font-size: 11px; font-weight: 600; text-align: center; }
-.psh-rn.on { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand); }
+.psh-rn.on { background: var(--xl-soft); color: var(--xl); }
 .psh-head td { position: sticky; top: 24px; z-index: 2; background: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); text-align: center; box-shadow: inset 0 -2px 0 var(--border-md); }
 .psh-grid td { background: var(--surface); color: var(--text-primary); cursor: cell; outline: none; }
 .psh-grid td.n { text-align: right; font-variant-numeric: tabular-nums; }
@@ -354,8 +393,8 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
 .psh-grid td.netc { color: var(--brand); }
 .psh-grid td.edit { background: color-mix(in srgb, var(--warning) 10%, var(--surface)); }
 .psh-grid td.edit.can:hover { box-shadow: inset 0 0 0 1px var(--warning); }
-.psh-grid td.sel { box-shadow: inset 0 0 0 2px var(--brand); background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
-.psh-grid td.rng { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+.psh-grid td.sel { box-shadow: inset 0 0 0 2px var(--xl); background: var(--xl-soft); }
+.psh-grid td.rng { background: var(--xl-soft); }
 .psh-grid tr.psh-tot td { position: sticky; bottom: 0; z-index: 2; background: var(--bg-subtle); border-top: 2px solid var(--border-md); }
 .psh-grid tr.psh-tot th { bottom: 0; z-index: 3; }
 /* Column A (the employee) stays in view, like Freeze Panes. */
@@ -1169,90 +1208,255 @@ html[data-bs-theme] .prx-pv-pick .ss-input {
     $('pvEmp').addEventListener('change', e => { chosen = e.target.value; renderPv(); });
 })();
 
-// ── Sheet view (partials/payroll-sheet) ────────────────────────────────────
-// The breakdown, as a spreadsheet (the only layout since 2026-12-10). Pick a
-// cell to see its formula; shift-click down a column to sum a range; arrow keys move; the
-// Administrator double-clicks Bonus (pay period running now) to add a bonus.
+// ── Sheet (partials/payroll-sheet) ──────────────────────────────────────────
+// The breakdown as a working spreadsheet (2026-12-15): sheets Payroll and
+// Daily Hours (DTR), a ribbon (sort, filter, find, show formulas, gridlines,
+// export .xlsx, copy, print), column filters, a formula bar and a status bar.
+// Every figure is the one payroll computed; nothing here changes the pay,
+// except the Administrator's bonus (double-click Bonus, pay period now).
+// Delegated from the card, so it keeps working when the live feed redraws it.
 (function () {
-    const list  = document.getElementById('prBreakdown');
-    const sheet = document.getElementById('prSheet');
-    if (!list || !sheet) return;
+    const list = document.getElementById('prBreakdown');
+    if (!list) return;
     const $ = id => document.getElementById(id);
     const peso = v => (v < 0 ? '−' : '') + '₱' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    // A live update patches this card from the server's markup: put the
-    // picked cell back.
-    list.addEventListener('live:updated', () => { if (cur && cur.isConnected) pick(cur, false); });
-
-    const grid = sheet.querySelector('.psh-grid');
-    let cur = null, anchor = null;
+    const st = { tab: 'pay', cur: null, anchor: null, showF: false, grid: true, hidden: {}, q: '' };
+    const sheet = () => document.getElementById('prSheet');
+    const grid = () => list.querySelector(`.psh-pane[data-pane="${st.tab}"] .psh-grid`) || list.querySelector('.psh-grid');
+    const bodyRows = g => [...g.querySelectorAll('tbody tr[data-emp]')];
+    const cellText = td => (td.querySelector('.nm b') ? td.querySelector('.nm b').textContent + ' ' + (td.querySelector('.nm small')?.textContent || '') : td.textContent).replace(/\s+/g, ' ').trim();
+    const cellVal = td => td.dataset.v !== undefined ? parseFloat(td.dataset.v) || 0 : cellText(td).toLowerCase();
 
     function mark(cells) {
-        grid.querySelectorAll('td.sel, td.rng').forEach(td => td.classList.remove('sel', 'rng'));
-        grid.querySelectorAll('thead th.on, .psh-rn.on').forEach(th => th.classList.remove('on'));
+        const g = grid();
+        list.querySelectorAll('.psh-grid td.sel, .psh-grid td.rng').forEach(td => td.classList.remove('sel', 'rng'));
+        list.querySelectorAll('.psh-grid thead th.on, .psh-grid .psh-rn.on').forEach(th => th.classList.remove('on'));
         cells.forEach(td => td.classList.add('rng'));
-        if (cur) {
-            cur.classList.remove('rng'); cur.classList.add('sel');
-            grid.querySelector(`thead th[data-c="${cur.dataset.c}"]`)?.classList.add('on');
-            cur.closest('tr').querySelector('.psh-rn')?.classList.add('on');
+        if (st.cur) {
+            st.cur.classList.remove('rng'); st.cur.classList.add('sel');
+            g.querySelector(`thead th[data-c="${st.cur.dataset.c}"]`)?.classList.add('on');
+            st.cur.closest('tr').querySelector('.psh-rn')?.classList.add('on');
         }
         const nums = cells.filter(td => td.dataset.v !== undefined).map(td => parseFloat(td.dataset.v) || 0);
         const money = cells.some(td => /₱/.test(td.textContent));
         const fmt = v => money ? peso(v) : (Math.round(v * 100) / 100).toString();
-        const sum = nums.reduce((a, b) => a + b, 0);
-        $('pshSel').textContent = cells.length > 1 ? `${cells[0].dataset.c}${cells[0].dataset.r}:${cells[cells.length - 1].dataset.c}${cells[cells.length - 1].dataset.r}` : (cur ? cur.dataset.c + cur.dataset.r : '—');
+        const sum = nums.reduce((x, y) => x + y, 0);
+        $('pshSel').textContent = cells.length > 1 ? `${cells[0].dataset.c}${cells[0].dataset.r}:${cells[cells.length - 1].dataset.c}${cells[cells.length - 1].dataset.r}` : (st.cur ? st.cur.dataset.c + st.cur.dataset.r : '—');
         $('pshSum').textContent = nums.length ? fmt(sum) : '—';
         $('pshCount').textContent = String(cells.length);
         $('pshAvg').textContent = nums.length ? fmt(sum / nums.length) : '—';
     }
-
     function pick(td, extend) {
-        if (!td || !td.dataset.c) return;
-        if (extend && anchor && anchor.dataset.c === td.dataset.c) {
-            const a = +anchor.dataset.r, b = +td.dataset.r, lo = Math.min(a, b), hi = Math.max(a, b);
-            cur = td;
-            mark([...grid.querySelectorAll(`td[data-c="${td.dataset.c}"]`)].filter(x => +x.dataset.r >= lo && +x.dataset.r <= hi));
-        } else {
-            cur = anchor = td;
-            mark([td]);
-        }
+        if (!td || !td.dataset.c || !td.closest('.psh-grid')) return;
+        const g = grid();
+        if (extend && st.anchor && st.anchor.dataset.c === td.dataset.c && g.contains(st.anchor)) {
+            const lo = Math.min(+st.anchor.dataset.r, +td.dataset.r), hi = Math.max(+st.anchor.dataset.r, +td.dataset.r);
+            st.cur = td;
+            mark([...g.querySelectorAll(`td[data-c="${td.dataset.c}"]`)].filter(x => +x.dataset.r >= lo && +x.dataset.r <= hi && !x.closest('tr').classList.contains('psh-off')));
+        } else { st.cur = st.anchor = td; mark([td]); }
         $('pshName').textContent = td.dataset.c + td.dataset.r;
         const f = td.dataset.f || '';
-        $('pshF').textContent = td.classList.contains('edit') ? f + ' · ' + sheet.dataset.bonusWhy : f;
+        const sh = sheet();
+        $('pshF').textContent = td.classList.contains('edit') ? f + ' · ' + (sh ? sh.dataset.bonusWhy : '') : f;
         $('pshV').textContent = td.dataset.v !== undefined && /₱/.test(td.textContent) ? '= ' + peso(parseFloat(td.dataset.v) || 0) : '';
         td.focus({ preventScroll: true });
         td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
 
-    grid.addEventListener('click', e => pick(e.target.closest('td'), e.shiftKey));
-    grid.addEventListener('keydown', e => {
-        if (!cur) return;
+    // ── Sheets ──
+    function showTab(t) {
+        st.tab = t;
+        list.querySelectorAll('.psh-pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
+        list.querySelectorAll('[data-psh-tab]').forEach(b => b.classList.toggle('on', b.dataset.pshTab === t));
+        st.cur = st.anchor = null; mark([]); $('pshF').textContent = ''; $('pshV').textContent = '';
+        applyFind();
+    }
+
+    // ── Sort, by the picked column (or the one whose ▾ was used) ──
+    function sortBy(col, dir) {
+        const g = grid(), tb = g.querySelector('tbody'), tot = tb.querySelector('tr.psh-tot');
+        const rows = bodyRows(g);
+        rows.sort((x, y) => {
+            const a = cellVal(x.querySelector(`td[data-c="${col}"]`) || x), b = cellVal(y.querySelector(`td[data-c="${col}"]`) || y);
+            return (a > b ? 1 : a < b ? -1 : 0) * dir;
+        });
+        rows.forEach(r => tb.insertBefore(r, tot));
+    }
+
+    // ── Filter: per column, the values ticked ──
+    const dd = document.createElement('div'); dd.className = 'psh-dd'; dd.hidden = true; document.body.appendChild(dd);
+    function openFilter(btn) {
+        const col = btn.dataset.col, g = grid();
+        const vals = [...new Set(bodyRows(g).map(r => cellText(r.querySelector(`td[data-c="${col}"]`) || r)))].sort();
+        const off = st.hidden[st.tab + col] || new Set();
+        const head = btn.closest('td').firstChild.textContent.trim();
+        dd.innerHTML = `<b>${head}</b><button type="button" class="it" data-dd="asc">⇅ Sort A → Z</button><button type="button" class="it" data-dd="desc">⇅ Sort Z → A</button><hr>
+            <label><input type="checkbox" data-all ${off.size ? '' : 'checked'}> (Select all)</label><div class="vals">${vals.map(v => `<label><input type="checkbox" value="${v.replace(/"/g, '&quot;')}" ${off.has(v) ? '' : 'checked'}> ${v || '(blank)'}</label>`).join('')}</div>
+            <div class="ft"><button type="button" class="prx-btn" data-dd="cancel">Cancel</button><button type="button" class="prx-btn pri" data-dd="ok">OK</button></div>`;
+        dd.dataset.col = col; dd.hidden = false;
+        const r = btn.getBoundingClientRect();
+        dd.style.top = Math.min(window.innerHeight - dd.offsetHeight - 10, r.bottom + 4) + 'px';
+        dd.style.left = Math.max(10, Math.min(window.innerWidth - dd.offsetWidth - 10, r.left - 200)) + 'px';
+    }
+    dd.addEventListener('click', e => {
+        const b = e.target.closest('[data-dd]'), col = dd.dataset.col;
+        if (e.target.matches('[data-all]')) { dd.querySelectorAll('.vals input').forEach(i => { i.checked = e.target.checked; }); return; }
+        if (!b) return;
+        if (b.dataset.dd === 'asc' || b.dataset.dd === 'desc') { sortBy(col, b.dataset.dd === 'asc' ? 1 : -1); dd.hidden = true; return; }
+        if (b.dataset.dd === 'ok') {
+            const off = new Set([...dd.querySelectorAll('.vals input')].filter(i => !i.checked).map(i => i.value));
+            if (off.size) st.hidden[st.tab + col] = off; else delete st.hidden[st.tab + col];
+            applyFilters();
+        }
+        dd.hidden = true;
+    });
+    document.addEventListener('mousedown', e => { if (!dd.hidden && !dd.contains(e.target) && !e.target.closest('.psh-fa')) dd.hidden = true; });
+    function applyFilters() {
+        list.querySelectorAll('.psh-pane').forEach(p => {
+            const g = p.querySelector('.psh-grid'), t = p.dataset.pane; if (!g) return;
+            let shown = 0, total = 0;
+            bodyRows(g).forEach(r => {
+                total++;
+                const off = Object.entries(st.hidden).some(([k, set]) => k.startsWith(t) && set.has(cellText(r.querySelector(`td[data-c="${k.slice(t.length)}"]`) || r)));
+                r.classList.toggle('psh-off', off); if (!off) shown++;
+            });
+            g.querySelectorAll('.psh-fa').forEach(b => b.classList.toggle('on', !!st.hidden[t + b.dataset.col]));
+            if (t === st.tab) { const n = $('pshFiltNote'); n.hidden = shown === total; n.textContent = shown + ' of ' + total + ' rows shown (filter on) — totals are for all rows'; }
+        });
+    }
+
+    // ── Find ──
+    function applyFind() {
+        list.querySelectorAll('.psh-grid td.hit').forEach(td => td.classList.remove('hit'));
+        if (!st.q) return null;
+        const hits = [...grid().querySelectorAll('tbody td')].filter(td => !td.closest('tr').classList.contains('psh-off') && cellText(td).toLowerCase().includes(st.q));
+        hits.forEach(td => td.classList.add('hit'));
+        $('pshSel').textContent = hits.length + ' found';
+        return hits;
+    }
+
+    // ── Show formulas ──
+    function applyFormulas() {
+        list.querySelectorAll('.psh-grid td[data-f^="="]').forEach(td => {
+            if (st.showF && td.dataset.html === undefined) { td.dataset.html = td.innerHTML; td.innerHTML = '<code class="psh-fml"></code>'; td.firstChild.textContent = td.dataset.f; }
+            else if (!st.showF && td.dataset.html !== undefined) { td.innerHTML = td.dataset.html; delete td.dataset.html; }
+        });
+        list.querySelector('[data-psh-act="formulas"]')?.classList.toggle('on', st.showF);
+    }
+
+    // ── Copy (as rows and columns, to paste into Excel) ──
+    function tableAoA(g, withFormulas) {
+        const rows = [...g.querySelectorAll('tbody tr')].filter(r => !r.classList.contains('psh-off'));
+        return rows.map(r => [...r.querySelectorAll('td')].map(td => {
+            if (withFormulas && td.dataset.xf) return { f: td.dataset.xf, v: parseFloat(td.dataset.v) || 0 };
+            if (td.dataset.v !== undefined && td.dataset.c !== 'A') return parseFloat(td.dataset.v) || 0;
+            return td.dataset.html !== undefined ? (new DOMParser().parseFromString(td.dataset.html, 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim() : cellText(td);
+        }));
+    }
+    async function copy() {
+        const g = grid();
+        const sel = [...g.querySelectorAll('td.sel, td.rng')];
+        const text = sel.length > 1 || (sel.length === 1 && st.cur)
+            ? sel.map(td => td.dataset.v !== undefined ? td.dataset.v : cellText(td)).join('\n')
+            : tableAoA(g, false).map(r => r.join('\t')).join('\n');
+        try { await navigator.clipboard.writeText(text); $('pshSel').textContent = 'Copied'; } catch (e) { $('pshSel').textContent = 'Copy blocked by the browser'; }
+    }
+
+    // ── Export .xlsx: a real workbook, with live formulas ──
+    function loadXlsx() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        return new Promise((ok, no) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+            sc.onload = () => ok(window.XLSX); sc.onerror = no; document.head.appendChild(sc);
+        });
+    }
+    async function exportXlsx() {
+        const btn = list.querySelector('[data-psh-act="xlsx"] i'); const was = btn ? btn.textContent : '';
+        if (btn) btn.textContent = 'Preparing…';
+        try {
+            const X = await loadXlsx();
+            const wb = X.utils.book_new();
+            list.querySelectorAll('.psh-pane .psh-grid').forEach(g => {
+                const aoa = tableAoA(g, true);
+                const ws = X.utils.aoa_to_sheet([]);
+                aoa.forEach((row, ri) => row.forEach((v, ci) => {
+                    const ref = X.utils.encode_cell({ r: ri, c: ci });
+                    ws[ref] = typeof v === 'object' ? { t: 'n', f: v.f, v: v.v, z: '#,##0.00' } : (typeof v === 'number' ? { t: 'n', v, z: '#,##0.00' } : { t: 's', v: String(v) });
+                }));
+                ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: Math.max(...aoa.map(r => r.length)) - 1 } });
+                ws['!cols'] = aoa[0].map((_, i) => ({ wch: i === 0 ? 30 : 13 }));
+                ws['!freeze'] = { xSplit: 1, ySplit: 1 };
+                X.utils.book_append_sheet(wb, ws, (g.dataset.title || 'Sheet').slice(0, 31));
+            });
+            const when = (document.querySelector('.prx-when small')?.textContent || '').replace(/[^\d]+/g, '-').replace(/^-|-$/g, '');
+            X.writeFile(wb, 'payroll-records_' + (when || 'period') + '.xlsx');
+        } catch (e) { alert('The Excel file could not be made. Check the internet connection and try again.'); }
+        if (btn) btn.textContent = was;
+    }
+
+    // ── Wiring (delegated) ──
+    list.addEventListener('click', e => {
+        const act = e.target.closest('[data-psh-act]');
+        if (act) {
+            const a = act.dataset.pshAct;
+            if (a === 'sort-asc' || a === 'sort-desc') sortBy(st.cur ? st.cur.dataset.c : 'A', a === 'sort-asc' ? 1 : -1);
+            else if (a === 'filter-clear') { st.hidden = {}; applyFilters(); }
+            else if (a === 'formulas') { st.showF = !st.showF; applyFormulas(); }
+            else if (a === 'grid') { st.grid = !st.grid; sheet()?.classList.toggle('nogrid', !st.grid); act.classList.toggle('on', st.grid); }
+            else if (a === 'copy') copy();
+            else if (a === 'print') window.print();
+            else if (a === 'xlsx') exportXlsx();
+            return;
+        }
+        const tab = e.target.closest('[data-psh-tab]'); if (tab) { showTab(tab.dataset.pshTab); return; }
+        const fa = e.target.closest('.psh-fa'); if (fa) { e.stopPropagation(); openFilter(fa); return; }
+        const td = e.target.closest('.psh-grid td'); if (td && !e.target.closest('.psh-slip')) pick(td, e.shiftKey);
+    });
+    list.addEventListener('input', e => { if (e.target.id === 'pshFind') { st.q = e.target.value.trim().toLowerCase(); applyFind(); } });
+    list.addEventListener('keydown', e => {
+        if (e.target.id === 'pshFind' && e.key === 'Enter') { const h = applyFind(); if (h && h.length) { const i = (h.indexOf(st.cur) + 1) % h.length; pick(h[i]); } e.preventDefault(); return; }
+        if (!st.cur || !e.target.closest('.psh-grid')) return;
         const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
-        if (e.key === 'Enter' && cur.classList.contains('can')) { e.preventDefault(); openBonus(cur); return; }
+        if (e.key === 'Enter' && st.cur.classList.contains('can')) { e.preventDefault(); openBonus(st.cur); return; }
         if (!step) return;
         e.preventDefault();
-        const c = String.fromCharCode(cur.dataset.c.charCodeAt(0) + step[0]), r = +cur.dataset.r + step[1];
-        pick(grid.querySelector(`td[data-c="${c}"][data-r="${r}"]`) || cur, e.shiftKey && step[0] === 0);
+        const g = grid(), c = String.fromCharCode(st.cur.dataset.c.charCodeAt(0) + step[0]);
+        let tr = st.cur.closest('tr');
+        if (step[1]) { do { tr = step[1] > 0 ? tr.nextElementSibling : tr.previousElementSibling; } while (tr && tr.classList.contains('psh-off')); }
+        const next = tr ? tr.querySelector(`td[data-c="${c}"]`) : null;
+        pick(next || st.cur, e.shiftKey && step[0] === 0);
+    });
+    document.addEventListener('keydown', e => {
+        if (!list.isConnected) return;
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f' && list.contains(document.activeElement)) { e.preventDefault(); $('pshFind')?.focus(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === '`') { e.preventDefault(); st.showF = !st.showF; applyFormulas(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'c' && st.cur && document.activeElement && document.activeElement.closest('.psh-grid')) { e.preventDefault(); copy(); }
+    });
+    // A live update redraws the card from the server: put the view back.
+    list.addEventListener('live:updated', () => {
+        showTab(st.tab); applyFilters(); applyFormulas();
+        sheet()?.classList.toggle('nogrid', !st.grid);
+        if (st.q && $('pshFind')) { $('pshFind').value = st.q; applyFind(); }
     });
 
     // ── Add a bonus (Administrator, this pay period) ──
-    const pop = $('pshPop');
     function openBonus(td) {
-        if (sheet.dataset.canBonus !== '1') return;
-        const tr = td.closest('tr[data-emp]');
-        if (!tr) return;
-        pop.action = sheet.dataset.bonusUrl.replace('__ID__', tr.dataset.emp);
+        const sh = sheet(), pop = $('pshPop');
+        if (!sh || !pop || sh.dataset.canBonus !== '1') return;
+        const tr = td.closest('tr[data-emp]'); if (!tr) return;
+        pop.action = sh.dataset.bonusUrl.replace('__ID__', tr.dataset.emp);
         $('pshPopWho').textContent = 'Add a bonus · ' + (tr.querySelector('td[data-c="A"] .nm b')?.textContent || '').trim();
-        pop.reset();
-        pop.hidden = false;
+        pop.reset(); pop.hidden = false;
         const r = td.getBoundingClientRect();
         pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 12, r.bottom + 6) + 'px';
         pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, r.right - pop.offsetWidth)) + 'px';
         pop.querySelector('input[name="amount"]').focus();
     }
-    grid.addEventListener('dblclick', e => { const td = e.target.closest('td.edit.can'); if (td) openBonus(td); });
-    pop.querySelector('[data-psh-cancel]').addEventListener('click', () => { pop.hidden = true; cur?.focus(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; cur?.focus(); } });
+    list.addEventListener('dblclick', e => { const td = e.target.closest('.psh-grid td.edit.can'); if (td) openBonus(td); });
+    list.addEventListener('click', e => { if (e.target.closest('[data-psh-cancel]')) { $('pshPop').hidden = true; st.cur?.focus(); } });
+    document.addEventListener('keydown', e => { const pop = $('pshPop'); if (e.key === 'Escape' && pop && !pop.hidden) { pop.hidden = true; st.cur?.focus(); } });
 })();
+
 </script>
 @endpush
